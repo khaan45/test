@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDEFE6;
+    --paper-2:#E1E3D8;
+    --card:#FBFBF8;
+    --ink:#14213A;
+    --ink-soft:#525E72;
+    --line:#D7D4C4;
+    --brass:#B9922F;
+    --brass-dark:#8F6F1F;
+    --brass-bg:#FBF3E1;
+    --crimson:#9C2436;
+    --crimson-dark:#7A1C2A;
+    --good:#2E6B4C;
+    --good-bg:#E4EFE7;
+    --bad:#9C2436;
+    --bad-bg:#F6E6E7;
+    --radius:3px;
+    --display:'Fraunces','Iowan Old Style',Georgia,serif;
+    --sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:
+    radial-gradient(1200px 500px at 50% -10%, #F4EED9 0%, transparent 60%),
+    var(--paper);
+    color:var(--ink);font-family:var(--sans);}
+  .app{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:56px 20px 90px;}
+
+  .hero{width:100%;max-width:640px;text-align:center;margin-bottom:34px;}
+  .hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-dark);display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;}
+  .hero .eyebrow::before,.hero .eyebrow::after{content:"";width:22px;height:1px;background:var(--brass);}
+  .hero h1{font-family:var(--display);font-weight:600;font-size:clamp(32px,5vw,44px);margin:0 0 10px;letter-spacing:-.01em;line-height:1.08;}
+  .hero .sub{color:var(--ink-soft);font-size:15px;margin:0;max-width:440px;margin-inline:auto;}
+  .laurel{margin:0 auto 8px;display:block;}
+
+  .card{width:100%;max-width:640px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);position:relative;box-shadow:0 1px 2px rgba(20,33,58,.04),0 20px 40px -24px rgba(20,33,58,.25);}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--crimson),var(--brass));border-radius:3px 3px 0 0;}
+  .card-inner{padding:38px 36px 32px;}
+  .stub-row{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:11px;color:var(--ink-soft);letter-spacing:.06em;margin-bottom:24px;padding-bottom:14px;border-bottom:1px dashed var(--line);}
+
+  label.field-label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;}
+  input[type=text],input[type=tel],input[type=number]{width:100%;font-family:var(--mono);font-size:17px;padding:13px 14px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--ink);letter-spacing:.02em;}
+  input:focus{outline:2px solid var(--brass);outline-offset:1px;border-color:var(--brass);}
+  .hint{font-size:12.5px;color:var(--ink-soft);margin-top:8px;}
+
+  .btn{font-family:var(--sans);font-weight:600;font-size:14.5px;border:none;border-radius:var(--radius);padding:13px 22px;cursor:pointer;letter-spacing:.01em;transition:transform .12s ease, box-shadow .12s ease, background .12s ease;}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--ink);color:#fff;width:100%;}
+  .btn-primary:hover{background:#0d1830;}
+  .btn-primary:disabled{background:#B9BCC3;cursor:not-allowed;}
+  .btn-vote{background:var(--crimson);color:#fff;width:100%;font-family:var(--display);font-size:16px;letter-spacing:.03em;padding:15px 22px;}
+  .btn-vote:hover{background:var(--crimson-dark);}
+  .btn-vote:disabled{background:#C9AEB2;cursor:not-allowed;}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);padding:9px 16px;font-size:13px;}
+  .btn-ghost:hover{border-color:var(--ink-soft);color:var(--ink);}
+
+  .error-box{background:var(--bad-bg);color:var(--bad);border:1px solid #E4B9BD;border-radius:var(--radius);padding:12px 14px;font-size:13.5px;margin-top:14px;}
+  .good-box{background:var(--good-bg);color:var(--good);border:1px solid #BFDCC9;border-radius:var(--radius);padding:12px 14px;font-size:13.5px;margin-top:14px;}
+
+  .cand-grid{display:grid;gap:10px;margin-bottom:22px;}
+  .cand-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);cursor:pointer;background:#fff;transition:border-color .12s ease, background .12s ease;}
+  .cand-card:hover{border-color:var(--brass);}
+  .cand-card.selected{border-color:var(--crimson);background:#FBF1F2;}
+  .cand-card input{accent-color:var(--crimson);width:17px;height:17px;flex:none;}
+  .cand-avatar{width:38px;height:38px;border-radius:50%;background:var(--brass-bg);color:var(--brass-dark);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:600;font-size:15px;flex:none;}
+  .cand-name{font-size:14.5px;font-weight:500;}
+  .cand-sub{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);margin-top:2px;}
+
+  .medal-wrap{display:flex;justify-content:center;padding:20px 0 6px;}
+  .medal{width:130px;height:130px;border-radius:50%;background:conic-gradient(from 180deg,var(--brass) 0deg,#E7C97A 90deg,var(--brass) 180deg,var(--brass-dark) 270deg,var(--brass) 360deg);display:flex;align-items:center;justify-content:center;transform:scale(0);animation:medalIn .55s cubic-bezier(.2,1.4,.4,1) forwards;box-shadow:0 10px 30px -10px rgba(185,146,47,.6);}
+  .medal-inner{width:104px;height:104px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;flex-direction:column;}
+  .medal-inner .txt{font-family:var(--display);color:var(--brass-dark);font-weight:700;font-size:15px;letter-spacing:.04em;text-align:center;line-height:1.25;}
+  @keyframes medalIn{0%{transform:scale(2);opacity:0;}60%{opacity:1;}100%{transform:scale(1);opacity:1;}}
+  .receipt-meta{font-family:var(--mono);font-size:12px;color:var(--ink-soft);text-align:center;margin-top:10px;}
+
+  .footer-link{text-align:center;margin-top:24px;}
+  .footer-link a{font-family:var(--mono);font-size:11px;color:var(--ink-soft);text-decoration:none;letter-spacing:.06em;border-bottom:1px dotted var(--line);cursor:pointer;}
+  .admin-badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--brass-dark);padding:3px 8px;border-radius:2px;}
+
+  .admin-panel .section{margin-bottom:28px;}
+  .admin-panel h3{font-family:var(--display);font-size:16px;margin:0 0 10px;font-weight:600;}
+  .status-row{display:flex;gap:8px;margin-bottom:16px;}
+  .status-pill{flex:1;text-align:center;padding:9px 6px;border-radius:var(--radius);font-size:12.5px;font-weight:600;border:1px solid var(--line);cursor:pointer;font-family:var(--mono);letter-spacing:.04em;}
+  .status-pill.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .cand-manage-card{border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px;background:#fff;display:flex;flex-direction:column;gap:8px;}
+  .cand-manage-row{display:flex;gap:8px;align-items:center;}
+  .small-input{font-family:var(--sans);font-size:13.5px;padding:9px 10px;border:1px solid var(--line);border-radius:var(--radius);width:100%;}
+  .loyalty-tag{font-family:var(--mono);font-size:11px;color:var(--brass-dark);background:var(--brass-bg);border-radius:12px;padding:3px 9px;flex:none;}
+  .remove-btn{border:none;background:none;color:var(--ink-soft);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px;flex:none;}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+  .stat-box{border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:#fff;}
+  .stat-box .num{font-family:var(--display);font-size:26px;font-weight:700;}
+  .stat-box .lbl{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-top:2px;}
+
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-bottom:28px;padding-top:10px;}
+  .podium-slot{display:flex;flex-direction:column;align-items:center;width:128px;}
+  .podium-avatar{width:52px;height:52px;border-radius:50%;background:var(--brass-bg);color:var(--brass-dark);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:18px;margin-bottom:8px;border:2px solid var(--brass);}
+  .podium-name{font-size:11px;text-align:center;font-weight:600;margin-bottom:6px;min-height:28px;line-height:1.25;padding:0 2px;word-break:break-word;}
+  .podium-bar{width:100%;border-radius:3px 3px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-family:var(--display);font-weight:700;color:#fff;}
+  .podium-bar.gold{background:linear-gradient(180deg,#D9B65C,var(--brass-dark));height:96px;}
+  .podium-bar.silver{background:linear-gradient(180deg,#C7CBD1,#8B9099);height:74px;}
+  .podium-bar.bronze{background:linear-gradient(180deg,#CE9A73,#A16B45);height:58px;}
+
+  .results-list{margin-top:6px;}
+  .result-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+  .result-row:last-child{border-bottom:none;}
+  .result-rank{font-family:var(--display);font-weight:700;font-size:15px;color:var(--brass-dark);width:20px;text-align:center;flex:none;}
+  .result-name{flex:1;font-size:13.5px;}
+  .result-bar-track{width:90px;height:6px;background:var(--paper-2);border-radius:4px;overflow:hidden;flex:none;}
+  .result-bar-fill{height:100%;background:var(--brass);border-radius:4px;}
+  .result-score{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);width:52px;text-align:right;flex:none;}
+  .breakdown{font-family:var(--mono);font-size:10px;color:var(--ink-soft);margin-top:2px;}
+
+  .pin-gate{max-width:340px;margin:0 auto;text-align:center;}
+  .loading-txt{text-align:center;color:var(--ink-soft);font-size:13px;padding:40px 0;}
+  .formula-note{font-family:var(--mono);font-size:11px;color:var(--ink-soft);background:var(--paper-2);border-radius:var(--radius);padding:10px 12px;margin-bottom:16px;}
+  .progress-card{width:100%;max-width:640px;margin-bottom:24px;}
+  .progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;padding:0 2px;}
+  .progress-head h2{font-family:var(--display);font-size:15px;margin:0;font-weight:600;}
+  .progress-head .pct{font-family:var(--mono);font-size:13px;color:var(--brass-dark);font-weight:600;}
+  .progress-track{width:100%;height:14px;background:var(--paper-2);border-radius:8px;overflow:hidden;border:1px solid var(--line);}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--crimson),var(--brass));border-radius:8px;transition:width .5s ease;}
+  .progress-foot{display:flex;justify-content:space-between;margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+  .banner-wrap{width:100%;max-width:640px;margin-bottom:8px;border-radius:6px;overflow:hidden;box-shadow:0 20px 40px -24px rgba(20,33,58,.35);}
+  .live-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--crimson);animation:livePulse 1.4s ease-in-out infinite;}
+  .live-dot.off{background:var(--ink-soft);animation:none;}
+  @keyframes livePulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.7);}}
+  .live-label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-soft);text-transform:uppercase;}
+  .cprog-card{width:100%;max-width:640px;margin-bottom:24px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;}
+  .cprog-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+  .cprog-head h2{font-family:var(--display);font-size:15px;margin:0;font-weight:600;}
+  .cprog-head span{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);letter-spacing:.06em;text-transform:uppercase;}
+  .cprog-row{margin-bottom:12px;}
+  .cprog-row:last-child{margin-bottom:0;}
+  .cprog-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;}
+  .cprog-name{font-weight:500;}
+  .cprog-count{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);}
+  .cprog-track{height:9px;background:var(--paper-2);border-radius:5px;overflow:hidden;}
+  .cprog-fill{height:100%;background:linear-gradient(90deg,var(--crimson),var(--brass));border-radius:5px;transition:width .5s ease;}
+  .public-formula{width:100%;max-width:640px;margin-bottom:22px;background:var(--brass-bg);border:1px solid #E4D2A0;border-radius:var(--radius);padding:14px 20px;text-align:center;}
+  .public-formula .label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-dark);margin-bottom:5px;}
+  .public-formula .text{font-size:13px;color:var(--ink);line-height:1.5;}
+  .public-formula .text strong{color:var(--brass-dark);}
+  .raw-box{background:#0F1626;color:#D9E2F0;font-family:var(--mono);font-size:11px;padding:14px;border-radius:var(--radius);overflow-x:auto;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow-y:auto;}
+  .raw-meta{display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap;}
+  .raw-meta-item{font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+  .raw-meta-item strong{color:var(--ink);}
+</style>
+</head><body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useCallback } = React;
+
+const ROSTER = [{"id":"STU0001","n":"SAYNAB ISMAACIIL XUSEEN MAXAMED","m":"252633000352","l":47.7},{"id":"STU0002","n":"SALMA JAMAAL SALEEBAAN X YAASIIN","m":"252633000454","l":60.9},{"id":"STU0003","n":"CABDIXALIIM MUXUMED AAR","m":"252633000534","l":14.7},{"id":"STU0004","n":"CABDIKARIIM MUSTAFE XADAN JAAMAC","m":"252633016103","l":37.8},{"id":"STU0005","n":"SALMA SICIID ISMAACIIL JAAMAC","m":"252633016807","l":43.2},{"id":"STU0006","n":"USAAMA CABDIRISAAQ NUUR MAXAMED","m":"252633017170","l":76.2},{"id":"STU0007","n":"ROOBLE XASAN CILMI AXMED","m":"252633017556","l":22.0},{"id":"STU0008","n":"LAYLA AADAN AXMED SALEEBAAN","m":"252633017907","l":7.8},{"id":"STU0009","n":"MUUNA KHALIIF MAXAMED AXMED","m":"252633017911","l":99.1},{"id":"STU0010","n":"BEDRA MAXAMED CABDI CISMAAN","m":"252633019393","l":80.5},{"id":"STU0011","n":"CABDIRAXMAAN YUUSUF CABDI","m":"252633022085","l":27.4},{"id":"STU0012","n":"MAXAMED XASAN JIBRIIL SALEEBAN","m":"252633024690","l":7.8},{"id":"STU0013","n":"SAYNAB JAAMAC YUUSUF IBRAAHIN","m":"252633026433","l":78.5},{"id":"STU0014","n":"FADXIYA FAARAX CALI DARWIISH","m":"252633038629","l":2.8},{"id":"STU0015","n":"SAMIIRA MUXUMED IBRAAHIM ISMACIIL","m":"252633044403","l":71.1},{"id":"STU0016","n":"NAJAX CILMI MAXAMED X MAXAMUUD","m":"252633044867","l":53.0},{"id":"STU0017","n":"CAWIL AXMED NUUR YUUSUF","m":"252633045864","l":23.5},{"id":"STU0018","n":"XAFSA MAXAMED CALI XANDULE","m":"252633076552","l":75.8},{"id":"STU0019","n":"CABDIKARIIM CARAB HAYAAN","m":"252633076738","l":60.9},{"id":"STU0020","n":"MAXAMED CAMAR XAASHI MAXAMED","m":"252633077543","l":49.6},{"id":"STU0021","n":"CABDIKARIIM CABDIJIBAAR MAXAMED CABDI","m":"252633077737","l":19.7},{"id":"STU0022","n":"SICIID AXMED DUCAALE MAXAMED","m":"252633082280","l":66.9},{"id":"STU0023","n":"FARXAAN MAXAMED YUUSUF GEEDI","m":"252633092749","l":7.8},{"id":"STU0025","n":"SAGAL MUUSE AADAN GUULEED","m":"252633095555","l":82.1},{"id":"STU0026","n":"CANEB CABDI YUUSUF BULAALE","m":"252633095557","l":14.7},{"id":"STU0027","n":"SALMA NUUX ISMAACIIL","m":"252633096112","l":7.8},{"id":"STU0028","n":"MAXAMED CABDIRAXMAAN MAXAMED ROOBLE","m":"252633096190","l":40.7},{"id":"STU0029","n":"HOODO XUSEEN CALI","m":"252633096562","l":33.7},{"id":"STU0030","n":"ROODA XUSEEN CALI","m":"252633096646","l":80.2},{"id":"STU0031","n":"KHADAR CISMAAN CIISE MUUSE","m":"252633096761","l":24.8},{"id":"STU0032","n":"KIIN XUSEEN SAALAX CALI","m":"252633096957","l":98.2},{"id":"STU0033","n":"XAMDA CALI CUMAR","m":"252633097014","l":45.5},{"id":"STU0034","n":"YAASIR MAXAMED IBRAAHIN","m":"252633097801","l":0.6},{"id":"STU0035","n":"UMALKHAYR AXMED SALEEBAAN ABOKOR","m":"252633097803","l":73.0},{"id":"STU0036","n":"CISMAAN IBRAAHIN AW CALI CARTAN","m":"252633101179","l":30.0},{"id":"STU0037","n":"AXMED SAALAX CABDIRAXMAAN MAXAMED","m":"252633127501","l":56.3},{"id":"STU0038","n":"CABDICASIIS MAXAMED AXMED XASAN","m":"252633132571","l":49.6},{"id":"STU0039","n":"WARDA BAASHE XASAN","m":"252633133783","l":95.4},{"id":"STU0040","n":"WALIID FARXAAN AXMED MAXAMED","m":"252633135616","l":60.5},{"id":"STU0041","n":"MUUNA SALEEBAAN YUUSUF","m":"252633136461","l":67.6},{"id":"STU0042","n":"JUWEERIYE CABDIFATAAX MUUMIN","m":"252633140077","l":67.6},{"id":"STU0043","n":"CABDIRAXMAAN AADAN IBRAAHIN CALI","m":"252633148053","l":55.7},{"id":"STU0044","n":"SAAMIYA AXMED MAXAMED","m":"252633156024","l":77.5},{"id":"STU0045","n":"JAMAAL ISMAACIIL MAXAMED","m":"252633158767","l":63.6},{"id":"STU0046","n":"SHUKRI AXMED JAAMAC MUUSE","m":"252633162015","l":14.7},{"id":"STU0047","n":"KHAALID HAABIIL KAYSE AADAN","m":"252633181777","l":27.4},{"id":"STU0048","n":"NASRIIN MAXAMED XASAN CABDI","m":"252633182102","l":27.4},{"id":"STU0049","n":"NAJMA AXMED YUUSUF MAXAMED","m":"252633182701","l":0.6},{"id":"STU0050","n":"WARDA FAARAX AXMED MAXAMED","m":"252633182776","l":67.3},{"id":"STU0051","n":"NIMCO CALI DUBAD","m":"252633183077","l":47.7},{"id":"STU0052","n":"XAMSE CABDIRAXMAAN CABDILAAHI WARSAME","m":"252633183210","l":27.4},{"id":"STU0053","n":"AMAAL CIISE MAXAMED","m":"252633195400","l":88.3},{"id":"STU0054","n":"MUWAAHIB CABDI AXMED XUSEEN","m":"252633195635","l":79.8},{"id":"STU0055","n":"NACIIMA SALEBAAN MAXAMUUD JAAMAC","m":"252633199251","l":47.7},{"id":"STU0056","n":"CABDIRASHIID CALI MAXAMUUD AADAN","m":"252633199897","l":67.6},{"id":"STU0057","n":"SALMA AXMED MAXAMED","m":"252633203126","l":88.4},{"id":"STU0058","n":"SUHUUR CALI NUUR","m":"252633203761","l":49.6},{"id":"STU0059","n":"SABAAX CABDIRISAA MAXAMUUD","m":"252633210865","l":92.6},{"id":"STU0060","n":"NICIIMA AXMED MAXAMED CALI","m":"252633211587","l":91.3},{"id":"STU0061","n":"SICIID YAASIIN BILE","m":"252633211732","l":60.5},{"id":"STU0062","n":"BUSHRA DAAHIR MAXAMUUD CABDI","m":"252633213826","l":80.7},{"id":"STU0063","n":"KHAYRIYA XUSEEN MAXAMED","m":"252633213883","l":32.0},{"id":"STU0064","n":"MUUNA AXMED CISMAAN XUSEEN","m":"252633214056","l":98.9},{"id":"STU0065","n":"NIMCO IBRAAHIM CISMAAN ISMACIIL","m":"252633220980","l":77.8},{"id":"STU0066","n":"XAMDA JAAMAC AXMED CAWED","m":"252633226436","l":61.6},{"id":"STU0067","n":"AMUUN JAAMAC CALI MAXAMUUD","m":"252633236660","l":91.2},{"id":"STU0068","n":"SAKARIYE MUSTAFE MAXAMED AXMED","m":"252633243777","l":35.2},{"id":"STU0069","n":"MUBAARIG SALAAD AADAN YUUSUF","m":"252633244965","l":55.7},{"id":"STU0070","n":"CABDIRAXIIN CABDILAAHI XASAN DUCAALE","m":"252633246063","l":59.7},{"id":"STU0071","n":"XAYAAD MAXAMED CABDILAAHI","m":"252633251304","l":61.1},{"id":"STU0072","n":"NICIIMA CABDIQAADIR IBRAAHIM CABDI","m":"252633251614","l":79.1},{"id":"STU0073","n":"NIMCO CABDIRASHID CABDILAAHI ISMAACIL","m":"252633251842","l":52.5},{"id":"STU0074","n":"XAFSA MUSTAFE SH MAXAMUUD CUMAR","m":"252633259195","l":43.2},{"id":"STU0075","n":"MAXAMED AXMED FAARAX CILMI","m":"252633259282","l":19.7},{"id":"STU0076","n":"NACIIMA CALI XUSEEN LIIBAAN","m":"252633259614","l":0.6},{"id":"STU0077","n":"NICIIMA SALEEBAAN CUMAR XASAN","m":"252633261039","l":70.0},{"id":"STU0078","n":"NAFISA SALEEBAN XASAN CILMI","m":"252633261159","l":72.6},{"id":"STU0079","n":"SALEEBAN CALI MAXAMED NAALEEYE","m":"252633261647","l":68.6},{"id":"STU0080","n":"ILHAAN CALI YUUSUF MAXAMED","m":"252633271124","l":84.0},{"id":"STU0081","n":"CABDILAAHI YUUSUF NUUX ODAY","m":"252633276270","l":14.7},{"id":"STU0082","n":"YAXYE AXMED MAXAMED MAXAMUUD","m":"252633282295","l":14.7},{"id":"STU0083","n":"NACIIMA CABDI YUUSUF QAALIB","m":"252633302005","l":100.0},{"id":"STU0084","n":"SAAMIYA AXMED SICIID","m":"252633304664","l":90.9},{"id":"STU0085","n":"BARWAAQO CABDI NUUR","m":"252633304910","l":81.0},{"id":"STU0086","n":"HIBO MUUSE MAXAMED XIRSI","m":"252633307236","l":17.5},{"id":"STU0087","n":"SAGAL CABDIRASHIID CABDIRAXMAAN X XASAN","m":"252633307500","l":37.8},{"id":"STU0088","n":"SAHRA MAXAMED XASAN","m":"252633322847","l":27.4},{"id":"STU0089","n":"CABDIRAXMAAN MURSAL IIDLE SALEEBAAN","m":"252633323074","l":53.6},{"id":"STU0090","n":"AYAANLE MUSTAFE JAAMAC SALEEBAAN","m":"252633325051","l":35.2},{"id":"STU0091","n":"CABDISHAKUUR AADAN MAXAMUUD","m":"252633325332","l":76.9},{"id":"STU0092","n":"NASRIIN AXMED MAXAMED CALI","m":"252633330960","l":32.0},{"id":"STU0093","n":"NAJMA CABDILAAHI MAXAMUUD MIRE","m":"252633338552","l":75.8},{"id":"STU0094","n":"NIMCO KAYSE JAAMAC GUULEED","m":"252633339053","l":87.1},{"id":"STU0095","n":"CALI CABDILAAHI CILMI CABDI","m":"252633349211","l":19.7},{"id":"STU0096","n":"CABDISAMED CISMAAN MAXAMED","m":"252633355254","l":64.8},{"id":"STU0097","n":"CABDIRASHIID IBRAAHIM CALI","m":"252633365023","l":35.2},{"id":"STU0099","n":"XANAAN SICIID CALI XASAN","m":"252633368058","l":88.8},{"id":"STU0100","n":"FARDUUS AADAN ISMAACIIL CALI","m":"252633372598","l":48.6},{"id":"STU0101","n":"ARFI FAARAX MAXAMUUD WARSAME","m":"252633376955","l":78.5},{"id":"STU0102","n":"CABDICASIIS SALEEBAAN BAASHE","m":"252633377023","l":14.7},{"id":"STU0103","n":"HUDA FARXAAN CABDI AWXIRSI","m":"252633377267","l":80.9},{"id":"STU0104","n":"SAHRA CABDIJIBAAR MAXAMED","m":"252633377769","l":92.4},{"id":"STU0105","n":"NICIIMA CALI XASAN","m":"252633377955","l":92.5},{"id":"STU0106","n":"MAXAMED CALI CUMAR YUUSUF","m":"252633377983","l":32.0},{"id":"STU0107","n":"MUMTAAS NUURADIIN MAXAMUUD ISMAACIIL","m":"252633378336","l":71.4},{"id":"STU0108","n":"LAYLA CUMAR XIRSI XUJAALE","m":"252633380080","l":73.7},{"id":"STU0109","n":"MUBAARIK MAXAMED CIISE MAYGAAG","m":"252633392814","l":93.0},{"id":"STU0110","n":"AMIIRA AXMED CALI CABDIRAXMAAN","m":"252633402999","l":51.3},{"id":"STU0111","n":"NAJAX CABDIRAXMAAN CALI OLOL","m":"252633407275","l":93.4},{"id":"STU0112","n":"MAXAMED CAYDIID MAXAMUUD XUSEEN","m":"252633416817","l":2.8},{"id":"STU0113","n":"NUURA AXMED CAYDIID XIRSI","m":"252633426143","l":68.1},{"id":"STU0114","n":"CABDI CALI XUSEEN MAXAMUUD","m":"252633439168","l":85.6},{"id":"STU0115","n":"CABDIRAXMAAN ISAXAAQ AXMED DIIRIYE","m":"252633455453","l":43.2},{"id":"STU0116","n":"CABDIQANI AXMED ABOKOR","m":"252633458717","l":76.4},{"id":"STU0117","n":"NIMCOSAYNAB MAXAMED CABDILAAHI","m":"252633485772","l":2.8},{"id":"STU0118","n":"HIBAAQ MAXAMED IBRAAHIN AXMED","m":"252633487996","l":88.4},{"id":"STU0119","n":"FAYSA CABDILAAHI IBRAAHIN","m":"252633489155","l":65.9},{"id":"STU0120","n":"NASRA YAASIIN CILMI CAWAALE","m":"252633489347","l":19.7},{"id":"STU0121","n":"SAMIIRA MUUSE MAXAMED IBRAAHIN","m":"252633489816","l":14.7},{"id":"STU0122","n":"CABDI ISMAACIIL DIRIR","m":"252633490240","l":27.4},{"id":"STU0123","n":"XASAN XIRSI X SICIID MAXAMED","m":"252633522050","l":7.8},{"id":"STU0124","n":"XALIIMO CABDIKARIIN DAYIB SALEEBAAN","m":"252633526908","l":44.2},{"id":"STU0125","n":"HODAN MAXAMUUD JAAMAC CARAB","m":"252633529793","l":27.4},{"id":"STU0126","n":"XAMSE JAMAAL MAXAMED CALI","m":"252633530569","l":0.6},{"id":"STU0127","n":"ASMA JAAMAC CALI CABDILLE","m":"252633565361","l":82.3},{"id":"STU0128","n":"UBAX CABDIRISAAQ SICIID","m":"252633569794","l":43.2},{"id":"STU0129","n":"IDIL IBRAAHIM CIISE","m":"252633571390","l":52.5},{"id":"STU0130","n":"SAHRA XUSEEN AYAANLE CILEEYE","m":"252633571483","l":7.8},{"id":"STU0131","n":"NIMCO MAXAMUUD AXMED","m":"252633571900","l":99.7},{"id":"STU0132","n":"FARAX XASAN JAAMAC MAXAMED","m":"252633572021","l":89.5},{"id":"STU0133","n":"WARDA AADAN MAXAMUUD","m":"252633572065","l":88.1},{"id":"STU0134","n":"NAJMA MADAR CAWIL","m":"252633576160","l":88.3},{"id":"STU0135","n":"ISAAQ MUUSE ISMAACIIL SAALAX","m":"252633577337","l":74.0},{"id":"STU0136","n":"AXSAN AXMED SALEEBAAN ILEEYE","m":"252633581626","l":58.4},{"id":"STU0137","n":"CABDISAMAD MAXAMED MUUSE WARSAME","m":"252633615744","l":65.9},{"id":"STU0138","n":"XAMDI JAAMAC XASAN SAMATAR","m":"252633621119","l":57.0},{"id":"STU0139","n":"ASMA CALI DIIRIYE MAXAMUUD","m":"252633622058","l":54.6},{"id":"STU0140","n":"SALMA CALI UMAL DUCAALE","m":"252633623374","l":14.7},{"id":"STU0141","n":"CABDIQANI MAXAMED MUUSE SAMATAR","m":"252633635930","l":7.8},{"id":"STU0142","n":"NAJAX MAXAMED SICIID","m":"252633636164","l":14.7},{"id":"STU0143","n":"CABDIQANI XUSEEN CAYDIID","m":"252633636277","l":59.1},{"id":"STU0144","n":"NAJMA SICIID CALI SUGAAL","m":"252633636336","l":70.8},{"id":"STU0145","n":"KOOS XASAN CALI KOOR","m":"252633637320","l":75.1},{"id":"STU0146","n":"FARDUUS MAXAMUUD MAXAMED ABOKOR","m":"252633637451","l":65.9},{"id":"STU0147","n":"BARWAAQO MUUSE AW CALI BULAALE","m":"252633637888","l":19.7},{"id":"STU0148","n":"MUNIIR IBRAAHIN MAXAMUUD","m":"252633640030","l":95.8},{"id":"STU0149","n":"AMAL MAXAMED FAYSAL AYAX","m":"252633669399","l":49.6},{"id":"STU0150","n":"CABDIRISAAQ SALEEBAAN XIRSI CAWAALE","m":"252633673731","l":14.7},{"id":"STU0151","n":"UGBAAD MAXAMED XUSEEN","m":"252633680057","l":99.6},{"id":"STU0152","n":"KHADRA CABDI CALI","m":"252633687530","l":27.4},{"id":"STU0153","n":"XAMSE CISMAAN ISMAACIIL WARSAME","m":"252633688078","l":19.7},{"id":"STU0154","n":"BARWAAQO KHADAR FAARAX","m":"252633688440","l":97.0},{"id":"STU0155","n":"MUKHTAAR SALEEBAN MIRE NUUR","m":"252633691094","l":19.7},{"id":"STU0156","n":"MARYAN CABDIRISAAQ AXMED CALI","m":"252633691101","l":50.6},{"id":"STU0157","n":"KARIIMA AXMED WARSAME","m":"252633692152","l":57.0},{"id":"STU0158","n":"HUDA IDIRIS ODOWAA SHIRE","m":"252633705817","l":74.6},{"id":"STU0159","n":"HODAN IBRAAHIN CISMAAN","m":"252633706194","l":85.4},{"id":"STU0160","n":"KHADRA AXMED SALEEBAAN AADAN","m":"252633709411","l":62.4},{"id":"STU0161","n":"BARWAAQO KHADAR JAAMAC DIIRIYE","m":"252633709469","l":86.1},{"id":"STU0162","n":"NAJAX MAXAMED DAAHIR","m":"252633710662","l":7.8},{"id":"STU0163","n":"SULEEKHA MAXAMUUD JAAMAC XASAN","m":"252633712066","l":64.8},{"id":"STU0164","n":"NASIIM CABDILAHI IBRAHIM","m":"252633712470","l":68.1},{"id":"STU0165","n":"CABDIMAALIK MAXAMED SALEEBAN ISMAACIIL","m":"252633713010","l":80.5},{"id":"STU0166","n":"SAYNAB MAXAMUUD DIIRIYE X MUUSE","m":"252633716620","l":7.8},{"id":"STU0167","n":"MAXAMED NUURADIID MAXAMUUD ISMAACILL","m":"252633716950","l":85.1},{"id":"STU0168","n":"XAMDA CABDILAAHI DAAUUD SHIRE","m":"252633717591","l":39.3},{"id":"STU0169","n":"IBRAAHIN XUSEEN SALEEBAAN JAAMAC","m":"252633724367","l":36.6},{"id":"STU0170","n":"NADIIRA MAXAMED XUSEEN SICIID","m":"252633776399","l":57.8},{"id":"STU0171","n":"SAYNAB CABDIRAXMAAN X NUUR MAXAMED","m":"252633776604","l":32.0},{"id":"STU0172","n":"AXMED MAXAMED CABDI","m":"252633776715","l":53.6},{"id":"STU0173","n":"KHADRA MAXAMED CISMAAN XAASHI","m":"252633777197","l":35.2},{"id":"STU0174","n":"NIMCO IBRAAHIN CABDIRAXMAAN DUCAALE","m":"252633777221","l":37.8},{"id":"STU0175","n":"NIMCO MAXAMUUD XASAN DUCAALE","m":"252633777411","l":7.8},{"id":"STU0176","n":"FAADUMO AXMED CABDI AXMED","m":"252633777830","l":62.8},{"id":"STU0177","n":"NUURA JAMAAL WARSAME","m":"252633779030","l":92.0},{"id":"STU0178","n":"MUSTAFE CABDILAAHI DUCAALE GUULEED","m":"252633779593","l":19.7},{"id":"STU0179","n":"MUBAARIG YUUSUF XASAN CAWAD","m":"252633785017","l":7.8},{"id":"STU0180","n":"NAJAAX CABDIRAXMAAN JAAMAC","m":"252633786048","l":45.5},{"id":"STU0181","n":"FAADUMO AXMED FAARAX YUUSUF","m":"252633786474","l":73.4},{"id":"STU0182","n":"FARDUUS CILMI JAAMAC CIGE","m":"252633786493","l":70.0},{"id":"STU0183","n":"NIMCO AXMED CISMAAN MAXAMED","m":"252633786658","l":74.6},{"id":"STU0184","n":"AMAAL MAXAMUUD CABDI","m":"252633807698","l":45.5},{"id":"STU0185","n":"XAMSE MAXAMED CAWAALE JAAMAC","m":"252633809069","l":62.8},{"id":"STU0186","n":"NIMCO AADAN MUUSE","m":"252633813373","l":32.0},{"id":"STU0187","n":"SAWDA MAXAMED CISMAAN","m":"252633813489","l":90.8},{"id":"STU0188","n":"KHADRA CISMAAN XAASHI","m":"252633815200","l":98.3},{"id":"STU0189","n":"CABDISALAAN AADAN CAYDIID","m":"252633836400","l":57.0},{"id":"STU0190","n":"NASRA CAYDIID AADAN MALAW","m":"252633837019","l":80.7},{"id":"STU0191","n":"FARAX IIMAAN CILMI XUSEEN","m":"252633837803","l":91.9},{"id":"STU0192","n":"SAFA CABDINAASIR CALI NUUR","m":"252633838569","l":86.8},{"id":"STU0193","n":"MAXAMUUD IBRAAHIM CABDIRAXMAA","m":"252633839108","l":48.6},{"id":"STU0194","n":"SICIID SAAXIL IBRAAHIM GIIRE","m":"252633843553","l":19.7},{"id":"STU0195","n":"ASMA SICIID CARTAN","m":"252633891055","l":36.6},{"id":"STU0196","n":"MUKHTAAR JAAMAC MAXAMED XIRSI","m":"252633891223","l":35.2},{"id":"STU0197","n":"MAXAMUUD CABDIQAADIR JAAMAC CABDILAAHI","m":"252633891331","l":65.9},{"id":"STU0198","n":"CABDIQANI CISMAAN ABOKOR XANDULLE","m":"252633891498","l":14.7},{"id":"STU0199","n":"BADRA SALAAD FAARAX DUBAD","m":"252633891627","l":40.7},{"id":"STU0200","n":"SALMA DAAHIR AWCUMAR XASAN","m":"252633891985","l":32.0},{"id":"STU0201","n":"ASMA XASAN AXMED","m":"252633892360","l":91.0},{"id":"STU0202","n":"AASIYA CABDIRAXMAAN GUULEED DUCAALE","m":"252633892527","l":43.2},{"id":"STU0203","n":"CABDICASIIS MAXAMUUD BIIXI WAYRAX","m":"252633892949","l":55.7},{"id":"STU0204","n":"SALEEBAAN SAALAX AADAN DIIRIYE","m":"252633899360","l":11.6},{"id":"STU0206","n":"YAXYE MAXAMED AXMED IBRAAHIM","m":"252633900527","l":52.5},{"id":"STU0207","n":"HOODO XASAN IBRAAHIN KABADHE","m":"252633903238","l":66.9},{"id":"STU0208","n":"ASMA WALI CABDI CABDILAAHI","m":"252633903476","l":78.2},{"id":"STU0209","n":"SUHUUR MUUSE MAXAMED IBRAAHIM","m":"252633903578","l":48.6},{"id":"STU0210","n":"AXMED FAYSAL YAASIIN","m":"252633907946","l":0.6},{"id":"STU0211","n":"NAADIYA NUUR NUUX GUULEED","m":"252633909438","l":89.3},{"id":"STU0212","n":"XAMDA IBRAAHIN MAXAMED CAALIN","m":"252633910894","l":84.3},{"id":"STU0213","n":"FILSAN CAWIL MAXAMED SAMATAR","m":"252633911163","l":35.2},{"id":"STU0214","n":"CABDIXAKIIM SALEEBAN MAXAMED","m":"252633911293","l":37.8},{"id":"STU0215","n":"MUUNA SIDIIQ IBRAAHIM CABDILAAHI","m":"252633911417","l":99.0},{"id":"STU0216","n":"NICIIMA MAXAMED CABDI IBRAAHIN","m":"252633913207","l":73.4},{"id":"STU0217","n":"XAFSA CABDIQAADIR MUXUMED DAAUUD","m":"252633914577","l":47.7},{"id":"STU0218","n":"NIMCO AADAN DHUUX","m":"252633914858","l":63.6},{"id":"STU0219","n":"XAMDI CUMAR CABDI","m":"252633915079","l":81.9},{"id":"STU0220","n":"CABDIRAXMAAN XASAN DAAHIR JAAMAC","m":"252633915247","l":98.0},{"id":"STU0221","n":"CABDILADIIF MAXAMED MAXAMUUD AXMED","m":"252633915945","l":2.8},{"id":"STU0222","n":"NUURA CABDIRAXMAAN XAASHI","m":"252633943175","l":75.8},{"id":"STU0223","n":"NAJMA CALI XASAN","m":"252633946671","l":92.9},{"id":"STU0224","n":"NACIIMA AXMED AADAN FAARAX","m":"252633946716","l":47.7},{"id":"STU0225","n":"SAMIIRA MAXAMUUD MAXAMED","m":"252633946738","l":37.8},{"id":"STU0226","n":"NASHAAD CABDI MAXAMED JAAMAC","m":"252633946911","l":73.2},{"id":"STU0227","n":"RUWAYDA XASAN CALI JAAMAC","m":"252633947128","l":82.1},{"id":"STU0228","n":"NACIIMA SICIID JAAMAC","m":"252633947425","l":14.7},{"id":"STU0229","n":"NUURA AXMED SH MAXAMED CABDI","m":"252633947497","l":39.3},{"id":"STU0230","n":"CABDIQANI AXMED XASAN","m":"252633947513","l":53.6},{"id":"STU0232","n":"MAXAMED CABDIRASHIID AXMED MUXUMED","m":"252633947667","l":24.8},{"id":"STU0233","n":"YAASIIN IBRAAHIM MAXAMUUD MAXAMED","m":"252633947691","l":4.5},{"id":"STU0234","n":"RAMLA SICIID MAXAMUUD MAXAMED","m":"252633948189","l":93.9},{"id":"STU0235","n":"YUUSUF DAAHIR CILMI CABDI","m":"252633948765","l":19.7},{"id":"STU0236","n":"XAMDA AXMED ABOKOR XANDULLE","m":"252633948767","l":40.7},{"id":"STU0237","n":"BARKHAD CALI MUUSE","m":"252633948872","l":35.2},{"id":"STU0238","n":"SAKARIYE CISMAAN MAXAMED","m":"252633949135","l":14.7},{"id":"STU0239","n":"CALI CABDIQAADIR FAARAX DIIRIYE","m":"252633949255","l":66.9},{"id":"STU0240","n":"NAJMA JAAMAC AADAN CARAB","m":"252633949477","l":37.8},{"id":"STU0241","n":"SAADO MAHDI CASHUUR CAATEEYE","m":"252633953271","l":76.4},{"id":"STU0242","n":"SALMA SAALAX SALEEBAAN CASHIIR","m":"252633953673","l":60.1},{"id":"STU0243","n":"DEEQA CABDIRAXMAAN SHIRE","m":"252633953707","l":62.8},{"id":"STU0244","n":"NAJMA MUUSE FARDAALE IBRAAHIN","m":"252633954004","l":70.4},{"id":"STU0245","n":"KHAALID AXMED ABOKOR CUMAR","m":"252633956328","l":75.6},{"id":"STU0246","n":"XANAAN AXMED SALEEBAAN CAWAD","m":"252633989533","l":40.7},{"id":"STU0247","n":"NADIIRA XAAMUD AADAN XUSEEN","m":"252633989613","l":58.4},{"id":"STU0248","n":"IFTIN IBRAAHIM MAXAMED JAAMAC","m":"252633993189","l":95.7},{"id":"STU0249","n":"SICIID SALEEBAAN MAXAMED AXMED","m":"252633993616","l":53.6},{"id":"STU0250","n":"QADAN C/LAAHI CABDILE NUUR","m":"252633995014","l":7.8},{"id":"STU0251","n":"AAMINA AXMED AADAN XIRSI","m":"252633995104","l":93.2},{"id":"STU0252","n":"CABDIQAADIR AXMED CAWIL WARSAME","m":"252634003038","l":23.5},{"id":"STU0253","n":"JAMIILA CISMAAN CIGE CAWAD","m":"252634003985","l":27.4},{"id":"STU0254","n":"CABDI ISTAAR MAXAMED KAAHIN","m":"252634008991","l":58.4},{"id":"STU0255","n":"CABDIKARIIN XASAN CIGE MAXAMED","m":"252634010541","l":19.7},{"id":"STU0256","n":"NASRA MAXAMUUD CABDILAAHI CALI","m":"252634011454","l":32.0},{"id":"STU0257","n":"XAFSA CABDI MAXAMED CALI","m":"252634017190","l":77.8},{"id":"STU0258","n":"MAXAMED CABDILAAHI AADAN MAXAMED","m":"252634020719","l":7.8},{"id":"STU0259","n":"AXMED KHALIIF MAXAMUUD FAARAX","m":"252634025914","l":99.5},{"id":"STU0260","n":"CABDIQAADIR SACIID JAAMAC","m":"252634026658","l":50.6},{"id":"STU0261","n":"AAMINA JAAMAC SAALAX ISMAACIIL","m":"252634026731","l":69.5},{"id":"STU0262","n":"RAXMA CISMAAN YUUSUF NUUR","m":"252634027821","l":86.6},{"id":"STU0263","n":"HODAN CABDILAAHI MAXAMED MUXUMED","m":"252634032550","l":39.3},{"id":"STU0264","n":"CABDIRAXMAAN MAXAMED KAAHIN GUULEED","m":"252634033746","l":7.8},{"id":"STU0265","n":"MURSAL IIDLE SALEEBAAN AXMED","m":"252634043218","l":37.8},{"id":"STU0266","n":"CABDIKHAALIQ YUUSUF CABDILAAHI XIRSI","m":"252634046916","l":73.0},{"id":"STU0267","n":"ADNA AADAN MAXAMUUD","m":"252634050129","l":76.6},{"id":"STU0268","n":"FAADUMO AXMED MAXAMUUD","m":"252634051427","l":99.4},{"id":"STU0269","n":"MAXAMED CABDIRAXMAAN BULAALE WARSAME","m":"252634051829","l":66.5},{"id":"STU0270","n":"XALIIMO KHADAR MAXAMED","m":"252634052673","l":92.7},{"id":"STU0271","n":"HUDA KAYSE HAARUUN","m":"252634052774","l":52.5},{"id":"STU0272","n":"XAMDI SICIID DIRIR","m":"252634052916","l":77.8},{"id":"STU0273","n":"XASAN CABDILAAHI FAARAX","m":"252634053636","l":43.2},{"id":"STU0274","n":"AAMINA MAXAMED AADAN","m":"252634054259","l":77.3},{"id":"STU0275","n":"SIRAAD AADAN ABEES GIIRE","m":"252634057760","l":33.7},{"id":"STU0276","n":"MAARIYA MAXAMED CABDI MAXAMUUD","m":"252634065802","l":61.6},{"id":"STU0277","n":"DEEQA MUSTAFE AXMED","m":"252634066185","l":51.3},{"id":"STU0278","n":"SAADO CABDIRAXMAAN CAWAD MAXAMED","m":"252634066408","l":79.3},{"id":"STU0279","n":"FARDUUS ISMAACIIL SALAAD","m":"252634067855","l":64.8},{"id":"STU0280","n":"MAAHI MAXAMUUD MAXAMED CABDI","m":"252634071333","l":49.6},{"id":"STU0281","n":"KHADRA JAMAAL HALAC","m":"252634071380","l":90.5},{"id":"STU0282","n":"CABDINAASIR IBRAAHIM AXMED MAXAMED","m":"252634072999","l":32.0},{"id":"STU0283","n":"FARDUUS CABDI XASAN MUXUMED","m":"252634073778","l":97.4},{"id":"STU0284","n":"RAAQIYA YUUSUF CABDILAAHI","m":"252634074105","l":14.7},{"id":"STU0285","n":"NAJAX MAXAMED MAXMAUUD CABDILAAHI","m":"252634074234","l":4.5},{"id":"STU0286","n":"SAKARIYE CABDILAAHI NUUR","m":"252634074899","l":30.0},{"id":"STU0287","n":"CABDIXAKIIN CABDILAAHI AADAN JAAMAC","m":"252634075785","l":11.6},{"id":"STU0288","n":"YACQUUB CALI AXMED DEER","m":"252634076877","l":51.3},{"id":"STU0289","n":"MAXAMED AADAN XAASHI KAAHIN","m":"252634077160","l":32.0},{"id":"STU0290","n":"MAXAMUUD MAXAMED BARE AXMED","m":"252634087554","l":68.6},{"id":"STU0291","n":"XAMDA CABDIRAXMAAN AADAN","m":"252634094004","l":42.1},{"id":"STU0292","n":"CABDIQAADIR SICIID JAAMAC XASAN","m":"252634095315","l":39.3},{"id":"STU0293","n":"NACIIMA CALI CABDILAAHI","m":"252634097641","l":30.0},{"id":"STU0294","n":"CABDISAMAD BASHIIR LIBAAX","m":"252634104840","l":64.8},{"id":"STU0295","n":"AXMED SH MAXAMED CABDI BOQORE","m":"252634108493","l":60.1},{"id":"STU0296","n":"NADIIRA SALEEBAAN ROOBLE CIGE","m":"252634115326","l":63.2},{"id":"STU0297","n":"CAWO JAAMAC CISMAAN XARBI","m":"252634119524","l":84.5},{"id":"STU0298","n":"CABDIKHAALAQ MAXAMED XANDULE XUSEEN","m":"252634122827","l":62.8},{"id":"STU0299","n":"SAKERIYE CABDI MAAMED CAWED","m":"252634124348","l":23.5},{"id":"STU0300","n":"MAXAMED AADAN CALI SUGULE","m":"252634125890","l":14.7},{"id":"STU0301","n":"SAYNAB XUSEEN XIRSI CAAMIR","m":"252634131776","l":59.7},{"id":"STU0302","n":"DAAUUD XUSEEN FAARAX MAXAMED","m":"252634132493","l":55.1},{"id":"STU0303","n":"CABDILAAHI CISMAAN MAXAMED AW CIISE","m":"252634133383","l":52.5},{"id":"STU0304","n":"MAXAMED CABDILAAHI MAXAMUUD DHUXUL","m":"252634133426","l":33.7},{"id":"STU0305","n":"RAAQIYA CABDIRASHIID MAXAMED JAAMAC","m":"252634146556","l":49.6},{"id":"STU0306","n":"SEYID MAXAMUUD AADAM FAARAX","m":"252634153402","l":47.7},{"id":"STU0307","n":"AXMED YUUSUF CALI YASIR","m":"252634153479","l":43.2},{"id":"STU0308","n":"CAWIL CALI YUUSUF MAXAMED","m":"252634154132","l":55.7},{"id":"STU0309","n":"CALI SICIID CABDILAAHI AADAN","m":"252634154463","l":70.4},{"id":"STU0310","n":"ROODA DUCAALE CABDI GEELE","m":"252634154957","l":19.7},{"id":"STU0311","n":"NACIIMA XASAN SICIID","m":"252634156011","l":49.6},{"id":"STU0312","n":"HODAN CABDILAHI JAAMAC DIIRIYE","m":"252634156460","l":35.2},{"id":"STU0313","n":"AXMED ISMAACIIL SAALAX MAXAMED","m":"252634157704","l":7.8},{"id":"STU0314","n":"XAMSE MAXAMED JAAMAC","m":"252634159935","l":35.2},{"id":"STU0315","n":"JAMAAL CIISE AADAN","m":"252634160615","l":7.8},{"id":"STU0316","n":"MAXAMED CISMAAN CALI JAAMAC","m":"252634163557","l":22.0},{"id":"STU0317","n":"XASAN DIIRIYE SICIID FIDHIN","m":"252634166546","l":58.4},{"id":"STU0318","n":"FAYSA CABDILAAHI JAAMAC AXMED","m":"252634168290","l":7.8},{"id":"STU0319","n":"CAASHA XASAN CABDILAAHI AXMED","m":"252634170492","l":23.5},{"id":"STU0320","n":"UBAX CABDIRSAAQ AADAN","m":"252634173065","l":90.6},{"id":"STU0321","n":"RAXMA MAXAMED AXMED","m":"252634176151","l":87.1},{"id":"STU0322","n":"MAXAMED AADAN MAXAMUUD MAXAMED","m":"252634180810","l":64.8},{"id":"STU0323","n":"ISXAAQ CABDI YUUSUF","m":"252634182028","l":19.7},{"id":"STU0324","n":"BARWAAQO MAXAMED AADAN FAARAX","m":"252634182641","l":62.1},{"id":"STU0325","n":"ROODA MAXMUUD ISAXAAQ AXMED","m":"252634195436","l":91.9},{"id":"STU0326","n":"FATUUX MAXAMUUD JAAMAC SICIID","m":"252634201335","l":37.8},{"id":"STU0327","n":"SAALAX MAXAMED JAAMAC ISMAACIIL","m":"252634201723","l":27.4},{"id":"STU0328","n":"FARXAAN SICIID MAXAMED","m":"252634202953","l":7.8},{"id":"STU0329","n":"MAXAMUUD CALI MUUSE","m":"252634203838","l":74.0},{"id":"STU0330","n":"RUWAYDA CABDIRAXMAAN XUSEEN MAXAMED","m":"252634204226","l":75.9},{"id":"STU0331","n":"CABDINAASIR MAXAMUUD CALI MUUSE","m":"252634204747","l":45.5},{"id":"STU0332","n":"MARYAMA MAXAMUUD CALI CARTAN","m":"252634207605","l":59.1},{"id":"STU0333","n":"CABDIRAXMAAN YAASIIN IBRAAHIM XUSEEN","m":"252634208560","l":37.8},{"id":"STU0334","n":"AXMED CABDI DIIRIYE CALI","m":"252634209709","l":79.8},{"id":"STU0335","n":"SICIID DUCAALE FAANBUGAAX CABDULE","m":"252634209797","l":52.5},{"id":"STU0336","n":"BARWAAQO YAASIIN XASAN JAAMAC","m":"252634214939","l":45.5},{"id":"STU0337","n":"NIMCO CABDIRASHIID XIRSI","m":"252634219378","l":75.6},{"id":"STU0338","n":"KHADAR CABDI CAWED BARE","m":"252634219766","l":27.4},{"id":"STU0339","n":"MAXAMED CABDILAAHI MAXAMED CIGE","m":"252634221360","l":24.8},{"id":"STU0340","n":"QADAN AXMED MAYDHANE","m":"252634221749","l":96.8},{"id":"STU0341","n":"CABDIRAXMAAN SAALAX DUCAALE","m":"252634225690","l":35.2},{"id":"STU0342","n":"CABDIKARIIM QAASIM CALI XASAN","m":"252634226763","l":43.2},{"id":"STU0343","n":"CIGAAL MAXAMED AXMED DUCAALE","m":"252634229596","l":45.5},{"id":"STU0344","n":"KHADRA AXMED BIIXI","m":"252634230053","l":54.1},{"id":"STU0346","n":"XAFSA MUSTAFE CISMAAN","m":"252634238902","l":57.0},{"id":"STU0347","n":"HANI FUAAD AADAN","m":"252634249382","l":27.4},{"id":"STU0348","n":"CABDISHAKUUR MAXAMUUD DUCAALE GUULEED","m":"252634250043","l":67.6},{"id":"STU0349","n":"AAMINA CISMAAN AXMED","m":"252634250324","l":91.0},{"id":"STU0350","n":"KHADAR CABDI IBRAAHIM CABDILAAHI","m":"252634252502","l":45.5},{"id":"STU0351","n":"FAA IS CABDI MAXAMED IBRAAHIM","m":"252634256170","l":11.6},{"id":"STU0352","n":"BARKHAD CABDILAAHI JAAMAC","m":"252634261266","l":2.8},{"id":"STU0353","n":"SHAADIYA AXMED XIRSI","m":"252634263536","l":53.6},{"id":"STU0354","n":"CABDIRAXMAAN CABDILAAHI AADAN JAAMAC","m":"252634264366","l":19.7},{"id":"STU0355","n":"CABDIFATAAX IBRAAHIN CABDIRAXMAAN SAXAR","m":"252634266286","l":65.9},{"id":"STU0356","n":"NASRA MAXAMED FAARAX AADAN","m":"252634268523","l":46.8},{"id":"STU0357","n":"MAXAMUUD ODOWAA IBRAAHIM XANDULE","m":"252634270997","l":7.8},{"id":"STU0358","n":"CABDIFATAAX CABDILAAHI DIIRIYE","m":"252634271242","l":19.7},{"id":"STU0359","n":"MUNA ISMAACIIL AXMED XASAN","m":"252634271249","l":99.3},{"id":"STU0360","n":"NUURA CALI MAXAMED DIRIIR","m":"252634271405","l":88.1},{"id":"STU0361","n":"MUMTAAS AADAN CALI","m":"252634271750","l":89.9},{"id":"STU0362","n":"FARAX CABDILAAHI FAARAX CALI","m":"252634273069","l":65.4},{"id":"STU0363","n":"SALMA YAASIIN YUUSUF DUCAALE","m":"252634274576","l":0.6},{"id":"STU0364","n":"MAXAMED YAASIN CASHUUR AADAN","m":"252634275642","l":27.4},{"id":"STU0365","n":"XAMDA AXMED BARRE XANDULLE","m":"252634277227","l":86.1},{"id":"STU0366","n":"CUMAR GUULEED JAAMAC MUUSE","m":"252634278024","l":2.8},{"id":"STU0367","n":"NICIIMA MUSTAFE X DIIRIYE","m":"252634278723","l":71.4},{"id":"STU0368","n":"KALTUUN CABDIRASHIID DIIRIYE YUUSUF","m":"252634279290","l":47.7},{"id":"STU0369","n":"MAXAMED JAAMAC BARE XASAN","m":"252634279299","l":7.8},{"id":"STU0370","n":"SALMA CABDIRISAAQ CALI","m":"252634279491","l":63.6},{"id":"STU0371","n":"CABDISALAAN CUMAR CABDILAAHI YAASIIN","m":"252634279668","l":19.7},{"id":"STU0372","n":"XAMDA CABDILAAHI MAXAMED FAARAX","m":"252634280754","l":99.5},{"id":"STU0373","n":"AXMED XAAMUD AADAN X XIRSI","m":"252634281793","l":7.8},{"id":"STU0374","n":"AXMEDNUUR CALI CABDILAAHI","m":"252634283786","l":45.5},{"id":"STU0375","n":"SAYEDALI ABDIRAHMAN HUSSEIN","m":"252634284157","l":78.9},{"id":"STU0376","n":"KHADAR MAXAMED CABDI XIRSI","m":"252634285310","l":14.7},{"id":"STU0377","n":"NIMCO HAYBE MAXAMUUD","m":"252634285656","l":71.9},{"id":"STU0378","n":"MUBAARIK CABDI ISMAACIIL CUMAR","m":"252634285711","l":45.5},{"id":"STU0379","n":"MAXAMED CALI BOOBE AXMED","m":"252634286361","l":46.8},{"id":"STU0380","n":"CABDIRAXMAAN MAXAMED IBRAAHIN","m":"252634286461","l":59.7},{"id":"STU0381","n":"MUSHTAAQ SICIID CABDILAAHI","m":"252634289945","l":89.8},{"id":"STU0382","n":"SAMIIRA AXMED CABDI AADAN","m":"252634290978","l":64.8},{"id":"STU0383","n":"MUNA NUUR AMARE CIGE","m":"252634294306","l":23.5},{"id":"STU0384","n":"CABDIRAXMAAN ISMAACIIL CABDI XAAD","m":"252634300090","l":85.4},{"id":"STU0385","n":"AADAN AXMED MAXAMED AADAN","m":"252634300196","l":96.2},{"id":"STU0387","n":"AXMED CABDI DIIRIYE","m":"252634302023","l":57.0},{"id":"STU0388","n":"MUSHTAAQ CABDIRAXMAAN MAXAMUUD DIIRIYE","m":"252634302445","l":62.1},{"id":"STU0389","n":"CABDINAASIR ISXAAQ AXMED","m":"252634302879","l":53.6},{"id":"STU0390","n":"NADIIRA FARXAAN AXMED","m":"252634303404","l":83.5},{"id":"STU0391","n":"MAXAMED AXMED XASAN MAXAMUUD","m":"252634304275","l":85.8},{"id":"STU0392","n":"NAJMA MAXAMUUD DIIRIYE YUUSUF","m":"252634304677","l":90.9},{"id":"STU0393","n":"SHAAFICI CABDI DUCAALE MAYGAAG","m":"252634305480","l":23.5},{"id":"STU0394","n":"NIMCO AXMED MAXAMED XASAN","m":"252634306008","l":61.6},{"id":"STU0395","n":"MUBAARIG CABDILAAHI XASAN AADAN","m":"252634307100","l":7.8},{"id":"STU0396","n":"CABDIRAXMAAN MAXAMED CILMI OOGLE","m":"252634307396","l":37.8},{"id":"STU0397","n":"FAARAX NUUR WARSAME AADAN","m":"252634307844","l":70.4},{"id":"STU0398","n":"FARXAAN SICIID MAXAMUUD AXMED","m":"252634308030","l":14.7},{"id":"STU0399","n":"MAXAMED XASAN AXMED SEED","m":"252634308106","l":24.8},{"id":"STU0400","n":"YUUSUF FAARAX YUUSUF","m":"252634308568","l":2.8},{"id":"STU0401","n":"CABDIKHAALIQ JAAMAC DIIRIYE XASAN","m":"252634308937","l":42.1},{"id":"STU0402","n":"SAKARIYE SALEEBAAN ISMAACIIL XAAJI FAARAX","m":"252634310225","l":23.5},{"id":"STU0403","n":"CABDIJIBAAR IBRAAHIN JAAMAC","m":"252634311061","l":55.1},{"id":"STU0404","n":"MUSTAFE MAXAMED CABDI CABDALLE","m":"252634311089","l":37.8},{"id":"STU0405","n":"XUSEEN AADAN SALEEBAAN GEEDDI","m":"252634311782","l":2.8},{"id":"STU0406","n":"IIDO AXMED XIRSI XASAN","m":"252634311992","l":57.0},{"id":"STU0407","n":"XUDAYFE XASAN AADAN AYAANLE","m":"252634312449","l":53.6},{"id":"STU0408","n":"AADAN CAWIL MAXAMED YASIIN","m":"252634312925","l":53.6},{"id":"STU0409","n":"MUKHTAAR FAARAX CALI AXMED","m":"252634313589","l":39.3},{"id":"STU0410","n":"UMULKHAYR JAAMAC MAXAMED","m":"252634313864","l":95.9},{"id":"STU0411","n":"JAAMAC AXMED MUUSE GEEDI","m":"252634314086","l":14.7},{"id":"STU0412","n":"FOOSIYA MAXAMED MAXAMUUD","m":"252634314279","l":78.5},{"id":"STU0413","n":"SAHAL FAARAX CAYNAB","m":"252634314394","l":4.5},{"id":"STU0415","n":"CABDIFATAAX CAYDARUUS CALI YUUSUF","m":"252634316652","l":69.3},{"id":"STU0416","n":"MAXAMED BAHNAAN XJ CISMAN XUSEEN","m":"252634317121","l":30.0},{"id":"STU0417","n":"CAALIYA CABDIRISAAQ AYAANLE MAXAMUUD","m":"252634318507","l":14.7},{"id":"STU0418","n":"ASMA SALEEBAAN CISMAAN AXMED","m":"252634318857","l":87.5},{"id":"STU0419","n":"FAAISA SICIID DAYR X MAXAMUUD","m":"252634318903","l":37.8},{"id":"STU0420","n":"AXMED YUUSUF NUUR XAJI MUUSE","m":"252634319605","l":59.1},{"id":"STU0421","n":"MADIINA CALI MAXAMED","m":"252634320746","l":27.4},{"id":"STU0422","n":"NAJMA CILMI SICIID","m":"252634320785","l":88.2},{"id":"STU0424","n":"CABAAS CABDIQANI CAWIL XUSEEN","m":"252634322070","l":7.8},{"id":"STU0425","n":"CABDIRAXMAAN XUSEEEN ABOKOR JAAMAC","m":"252634322072","l":19.7},{"id":"STU0426","n":"CAWO MAXAMUUD XAAJI IBRAAHIN","m":"252634322273","l":68.6},{"id":"STU0427","n":"MARYAN MAXAMED AXMED MAXAMED","m":"252634322688","l":93.1},{"id":"STU0428","n":"AFNAAN KAYSE MAXAMED CABDI","m":"252634322818","l":40.7},{"id":"STU0429","n":"MAXAMED KAYSE MAXAMED CABDI","m":"252634323827","l":39.3},{"id":"STU0430","n":"FAADUMO SALEEBAAN XASAN XUSEEN","m":"252634324666","l":37.8},{"id":"STU0431","n":"MARWA MAXAMED YUUSUF MAXAMED","m":"252634325468","l":17.5},{"id":"STU0432","n":"XALIIMO SAALAX NUUX ISMAACIIL","m":"252634325933","l":69.0},{"id":"STU0433","n":"FARTUUN SICIID XASAN JAAMAC","m":"252634327641","l":62.8},{"id":"STU0434","n":"CABDI XASAN JAAMAC WARSAME","m":"252634328369","l":40.7},{"id":"STU0435","n":"MUXUMUD AADAN CABDI SUGULE","m":"252634328384","l":14.7},{"id":"STU0436","n":"MAXAMED CABDISAMED IBRAAHIN","m":"252634328472","l":77.8},{"id":"STU0437","n":"USAAMA CUMAR AXMED CALI","m":"252634328627","l":11.6},{"id":"STU0438","n":"CABDIWAHAAB MAXAMED CISMAAN GABOOSE","m":"252634329372","l":71.6},{"id":"STU0439","n":"CABDIQANI SALEBAAN SHIRE","m":"252634330577","l":35.2},{"id":"STU0440","n":"MAXAMED SULUB SALEEBAN ALAALE","m":"252634330874","l":44.2},{"id":"STU0441","n":"AYAAN XUSEEN CABDI DUCAALE","m":"252634331220","l":55.7},{"id":"STU0442","n":"CABDILAAHI CALI ISMAACIL AXMED","m":"252634332614","l":27.4},{"id":"STU0443","n":"CABDIFATAAX MAXAMED IBRAAHIM","m":"252634332998","l":61.1},{"id":"STU0444","n":"CABDIRAXMAAN CABDILAAHI AADAN NUUR","m":"252634334250","l":27.4},{"id":"STU0445","n":"CAWO AADAN CAWAALE JAAMAC","m":"252634335387","l":87.5},{"id":"STU0446","n":"RAXMA CISMAAN MAXAMED BIIXI","m":"252634336302","l":60.5},{"id":"STU0447","n":"SANA CABDILAAHI ISMAACIIL NUUR","m":"252634336954","l":78.2},{"id":"STU0448","n":"MAXAMED SICIID MAXAMUUD XASAN","m":"252634336976","l":91.3},{"id":"STU0449","n":"SUBAYDA AXMED MAXAMED JAAMAC","m":"252634337380","l":83.2},{"id":"STU0450","n":"CABDIRASHIID SALEEBAN XASAN MUXSIN","m":"252634338062","l":19.7},{"id":"STU0451","n":"SICIID HAYBE MAXAMED MAXAMUD","m":"252634338662","l":85.4},{"id":"STU0452","n":"CABDIFATAAX AADAN CILMI JAAMAC","m":"252634338863","l":59.1},{"id":"STU0453","n":"XALIIMO AXMED SHIRE LIIBAAN","m":"252634339066","l":27.4},{"id":"STU0454","n":"IID MAXAMED AADAN","m":"252634339086","l":71.9},{"id":"STU0455","n":"BASHIIR XAJI SALEEBAN AADAN NUUR","m":"252634340875","l":2.8},{"id":"STU0456","n":"SAFIYA SH MUSTAFE CABDIQAADIR","m":"252634341195","l":14.7},{"id":"STU0457","n":"ISMAACIL AADAN CALI SUGULE","m":"252634341207","l":51.3},{"id":"STU0458","n":"SIDIIQ MAXAMED YUUSUF MAXAMED","m":"252634342427","l":19.7},{"id":"STU0459","n":"CABDIRAXMAAN SALEEBAAN CARAB","m":"252634343076","l":97.0},{"id":"STU0460","n":"XAFSA SICIID AXMED CILMI","m":"252634343598","l":37.8},{"id":"STU0461","n":"SICIID CABDIRAAXMAAN DUCAALE AXMED","m":"252634344581","l":49.6},{"id":"STU0462","n":"FUAAD MAXAMUUD GUULEED FAARAX","m":"252634344922","l":22.0},{"id":"STU0463","n":"HANI CALI AXMED CILMI","m":"252634345305","l":23.5},{"id":"STU0464","n":"XAMSE AADAN JAAMAC","m":"252634345515","l":54.6},{"id":"STU0465","n":"YUUSUF MAXAMED CISMAAN JAAMAC","m":"252634345642","l":2.8},{"id":"STU0466","n":"MAXAMED ISMAACIIL CABDI","m":"252634345999","l":4.5},{"id":"STU0467","n":"MAXAMUUD SALEEBAN MAXAMED JAAMAC","m":"252634346453","l":30.0},{"id":"STU0468","n":"NIMCO CALI YUUSUF","m":"252634346604","l":93.5},{"id":"STU0469","n":"SAAMIYA XASAN AADAN","m":"252634347064","l":59.7},{"id":"STU0470","n":"SAWDA CABDILAAHI AADAN MAXAMUUD","m":"252634347130","l":94.5},{"id":"STU0471","n":"CABDULAAHI GUULEED JAAMAC DIIRIYE","m":"252634348223","l":59.1},{"id":"STU0472","n":"ISMAACIIL MAXAMED SAALAX","m":"252634348510","l":59.1},{"id":"STU0473","n":"QADAN CALI ISMAACIL XUSEEN","m":"252634348602","l":46.8},{"id":"STU0474","n":"CUMAR SICIID X CALI SHIRE","m":"252634348772","l":60.5},{"id":"STU0475","n":"FAARAX AADAN CADIB","m":"252634349681","l":7.8},{"id":"STU0476","n":"IBRAAHIN SALEEBAN MAXAMED DIIRIYE","m":"252634349720","l":45.5},{"id":"STU0477","n":"MAXAMED MAXAMUUD ODAWAA","m":"252634350660","l":63.2},{"id":"STU0478","n":"MAXAMED CARAB CALI","m":"252634351373","l":85.6},{"id":"STU0479","n":"AYAANLE CABDI MAXAMED CALI","m":"252634351967","l":40.7},{"id":"STU0480","n":"BARWAAQO FAARAX MAXAMED ISMAACIL","m":"252634353355","l":14.7},{"id":"STU0481","n":"XAMDA XASAN FAARAX","m":"252634354726","l":51.3},{"id":"STU0482","n":"SALMA MUSTAFE AADAN","m":"252634355339","l":95.9},{"id":"STU0483","n":"MAXAMUUD CABDI JAAMAC KABADHE","m":"252634355692","l":54.6},{"id":"STU0484","n":"SALMA AXMED CABDI","m":"252634356018","l":54.1},{"id":"STU0485","n":"SAYNAB CISMAAN JAAMAC CIISE","m":"252634356527","l":22.0},{"id":"STU0486","n":"CABDIRISAAQ CALI CABDILAAHI CILMI","m":"252634357079","l":33.7},{"id":"STU0487","n":"NARSA IBRAAHIN UMAL","m":"252634358562","l":43.2},{"id":"STU0488","n":"ROOBLE CALI XUSEEN DIIRIYE","m":"252634359024","l":71.4},{"id":"STU0489","n":"CABDI AADAN","m":"252634359032","l":27.4},{"id":"STU0490","n":"MAHIR HASSAN -","m":"252634359589","l":22.0},{"id":"STU0491","n":"CABDIRAXMAAN AXMED JAAMAC NUUR","m":"252634360101","l":30.0},{"id":"STU0492","n":"MAXAMED XASAN CABDIRAXMAAN FAARAX","m":"252634360105","l":7.8},{"id":"STU0493","n":"AXMED YUUSUF CALI AXMED","m":"252634360312","l":27.4},{"id":"STU0494","n":"CABDIRAXMAAN MAXAMED CABDIRAXMAAN","m":"252634360491","l":49.6},{"id":"STU0495","n":"IBRAAHIN CABDALLE IBRAAHIN X JAAMAC","m":"252634360769","l":11.6},{"id":"STU0496","n":"XUSEEN DEEQ AADAN MAXAMED","m":"252634362118","l":2.8},{"id":"STU0497","n":"FARXIYA XUSEEN MAXAMED","m":"252634362387","l":51.3},{"id":"STU0498","n":"XAFSA JAMAAL MAXMAED CABDI","m":"252634362999","l":74.0},{"id":"STU0499","n":"AXMED IBRAAHIN CUMAR XIRSI","m":"252634363710","l":7.8},{"id":"STU0500","n":"CAWIL CILMI JAAMAC GUURE","m":"252634363739","l":22.0},{"id":"STU0501","n":"SUHUUR MAXAMUUD AXMED ODEY","m":"252634364735","l":63.6},{"id":"STU0502","n":"SALWA AXMED MAXAMED X AADAN","m":"252634365018","l":75.4},{"id":"STU0503","n":"SAAMIYA JAAMAC CALI","m":"252634365847","l":67.6},{"id":"STU0504","n":"SALMAAN MAXAMED MAXAMUUD CABDI","m":"252634366224","l":17.5},{"id":"STU0505","n":"MARWA AXMED MUXUMED BAXNAAN","m":"252634366437","l":65.9},{"id":"STU0506","n":"SAADO CISMAAN SAALAX GIIRE","m":"252634366553","l":7.8},{"id":"STU0507","n":"SAHRA BAARUUD JIBAAR FAARAX","m":"252634366713","l":19.7},{"id":"STU0508","n":"SALMA FAYSAL JAAMAC AXMED","m":"252634366896","l":83.5},{"id":"STU0509","n":"FARAX MAXAMED FAARAX AADAN","m":"252634367007","l":52.0},{"id":"STU0510","n":"AXMEDNUUR CISMAAN AADAN YUUSUF","m":"252634367105","l":52.0},{"id":"STU0511","n":"MUBAARIG AXMED JAAMAC","m":"252634367638","l":7.8},{"id":"STU0512","n":"CABDALE JAMAAL HALAC","m":"252634367728","l":40.7},{"id":"STU0513","n":"NADA AXMED MUUSE JAAMAC","m":"252634368637","l":98.0},{"id":"STU0514","n":"CABDDIRAXMAAN MAXAMED AXMED JAAMAC","m":"252634369531","l":35.2},{"id":"STU0515","n":"BUSHRA XUSEEN XASAN DUCAALE","m":"252634369923","l":7.8},{"id":"STU0516","n":"CABDIKHADAR DUCAALE YUUSUF CADARE","m":"252634370309","l":14.7},{"id":"STU0517","n":"NIMCO CABDIQANI AXMED","m":"252634370573","l":90.3},{"id":"STU0518","n":"FAYSAL CALI XASANMAXAMED","m":"252634370656","l":11.6},{"id":"STU0519","n":"MARWO AXMED MAXAMED","m":"252634371039","l":98.2},{"id":"STU0520","n":"MAXAMED MAXAMUUD CALI","m":"252634371463","l":7.8},{"id":"STU0521","n":"YAASIN MAXAMUD CASHUUR GUULED","m":"252634371619","l":22.0},{"id":"STU0522","n":"MUSTAFE MAXAMED ISMAACIL MAGAN","m":"252634372192","l":32.0},{"id":"STU0523","n":"SAHRA BAASHE CIGE DIIRIYE","m":"252634372627","l":59.7},{"id":"STU0524","n":"MUBAARIK XASSAN CAWAD ABOKOR","m":"252634373325","l":40.7},{"id":"STU0525","n":"MAXAMED CAYDIID DIIRIYE XAYD","m":"252634373815","l":49.6},{"id":"STU0526","n":"AMIIRA CALI XASAN CABDILAAHI","m":"252634373927","l":71.9},{"id":"STU0527","n":"SAYNAB CABDILAAHI MUXUMED YUUSUF","m":"252634374092","l":99.8},{"id":"STU0528","n":"NASIIM NAASIR SICIID DIIRIYE","m":"252634374744","l":83.2},{"id":"STU0529","n":"CABDIXAKIIN CALI BAXNAAN AXMED","m":"252634377919","l":35.2},{"id":"STU0530","n":"IBRAAHIM CALI BULLAALE MAXAMED","m":"252634379108","l":37.8},{"id":"STU0531","n":"FAADUMO CISMAAN NUUR LIIBAAN","m":"252634379533","l":35.2},{"id":"STU0532","n":"CABDIKARIIN AXMED NUUX MAXAMUUD","m":"252634379583","l":7.8},{"id":"STU0534","n":"CABDIKHAALAQ SALEEBAN KAARSHE","m":"252634379791","l":69.7},{"id":"STU0535","n":"KHAALID CABDIQAADIR MAXAMED CABDI","m":"252634380695","l":23.5},{"id":"STU0536","n":"SAFWAAN AXMED MAXAMED DAAHIR","m":"252634381634","l":68.1},{"id":"STU0537","n":"SALMA AXMED SICIID XAJI XASAN","m":"252634381934","l":27.4},{"id":"STU0538","n":"KHADAR XAASHI JIILAAL FAARAX","m":"252634382091","l":69.0},{"id":"STU0539","n":"ASMA BAASHE X YUUSUF NUUR","m":"252634382172","l":82.3},{"id":"STU0540","n":"SAYNAB MAXAMED CALI AXMED","m":"252634384474","l":14.7},{"id":"STU0541","n":"MAXAMED ISMAACIIL MAXAMUUD SAMATAR","m":"252634386259","l":2.8},{"id":"STU0542","n":"LIIBAAN NAASIR DHAMAC","m":"252634386579","l":22.0},{"id":"STU0543","n":"AXMED MAXAMUUD SHIDE CALI","m":"252634387136","l":40.7},{"id":"STU0544","n":"SAKARIYE JAAMAC DIRIR XIRSI","m":"252634387536","l":7.8},{"id":"STU0545","n":"JAAMAC CABDILAAHI X CIISE MAXAMUUD","m":"252634387868","l":19.7},{"id":"STU0546","n":"XAAWA CAWIL ROOBLE CALI","m":"252634388465","l":57.0},{"id":"STU0547","n":"IBRAAHIM FAARAX DIIRIYE WARSAME","m":"252634390360","l":7.8},{"id":"STU0548","n":"NAJMA SICIID MAXAMED BUUXSADE","m":"252634390373","l":95.6},{"id":"STU0549","n":"MUUNA AXMED JAAMAC MAXAMED","m":"252634390483","l":82.8},{"id":"STU0550","n":"SAYID CALI AXMED JAAMAC","m":"252634391940","l":71.6},{"id":"STU0551","n":"MAXAMED CABDILAAHI BILLE CILMI","m":"252634393231","l":85.6},{"id":"STU0552","n":"JAMIIL CABDILAAHI YUUSUF DIIRIYE","m":"252634394710","l":45.5},{"id":"STU0553","n":"HUDA CABDIRAXMAAN YUUSUF CABDI","m":"252634395080","l":69.3},{"id":"STU0554","n":"CABDIRASHIID MAXAMED CIGE XASAN","m":"252634395248","l":11.6},{"id":"STU0555","n":"SAAMIYA DAAHIR XASAN","m":"252634395553","l":71.9},{"id":"STU0556","n":"NIMCO CABDDILAAHI YACQUUB OOGLE","m":"252634395810","l":95.9},{"id":"STU0557","n":"SAYNAB DIIRIYE XASAN","m":"252634395870","l":49.6},{"id":"STU0558","n":"XAMSE CABDIRAXMAAN MAXAMUD RAYGAL","m":"252634397353","l":19.7},{"id":"STU0559","n":"SAMIIRA SICIID ISMAACIIL JAAMAC","m":"252634397357","l":84.7},{"id":"STU0560","n":"NICIIMA SICIID ISMAACIIL JAAMAC","m":"252634397370","l":89.3},{"id":"STU0561","n":"CALI IBRAAHIN MAXAMED","m":"252634398454","l":37.8},{"id":"STU0562","n":"CAASHA XIRSI CISMAAN HAARUUN","m":"252634399230","l":27.4},{"id":"STU0563","n":"SUBEER MUSTAFE ISMAACIIL","m":"252634399238","l":7.8},{"id":"STU0564","n":"XAMDA ISMAACIIL MAXAMUUD CAJAB","m":"252634399248","l":76.6},{"id":"STU0565","n":"FAYSAL DIIRIYE MAXAMED MAXAMUUD","m":"252634399458","l":19.7},{"id":"STU0566","n":"RIDWAAN SALEEBAN JIBRIIL FAARAX","m":"252634399487","l":88.5},{"id":"STU0567","n":"BADRA MAXAMUUD SICIID CISMAAN","m":"252634403883","l":53.6},{"id":"STU0568","n":"AMIIRA CABDI AXMED YUUSUF","m":"252634405729","l":80.7},{"id":"STU0569","n":"IBRAAHIM CABDIRAXMAAN DAAHIR CILMI","m":"252634410636","l":98.2},{"id":"STU0570","n":"CABDIMAJIID XUSEEN HURRE AL XUSEENI","m":"252634413387","l":67.3},{"id":"STU0571","n":"CABDIXAKIIN SICIID AADAN GUULEED","m":"252634424154","l":7.8},{"id":"STU0572","n":"SULUB ISMAACIIL AXMED","m":"252634426675","l":27.4},{"id":"STU0573","n":"MAXAMED YUUSUF DAAHIR","m":"252634429280","l":87.0},{"id":"STU0574","n":"XAFSA SALEEBAAN CUMAR YUUSUF","m":"252634430041","l":14.7},{"id":"STU0575","n":"MUXIYADIIN CABDIRAXMAAN YUUSUF CABDI","m":"252634430314","l":37.8},{"id":"STU0576","n":"NAASIR SHEEKH FATXI CABDILAHI CALI","m":"252634430337","l":49.6},{"id":"STU0577","n":"XAMSE JIBRIIL IBRAAHIM","m":"252634430481","l":7.8},{"id":"STU0578","n":"CABDI KARIIN HAYAAN MUXUMED","m":"252634431360","l":53.0},{"id":"STU0579","n":"FAARAX CIISE XUSEEN ODAY","m":"252634431561","l":47.7},{"id":"STU0580","n":"ABDI.AZIZ ABDILAHI SAED","m":"252634432027","l":40.7},{"id":"STU0581","n":"CALI XIRSI CISMAAN","m":"252634433500","l":17.5},{"id":"STU0582","n":"SAYNAB ISMACIIL CALI","m":"252634434150","l":80.5},{"id":"STU0583","n":"MAXAMED SICIID FAATAX","m":"252634434525","l":27.4},{"id":"STU0584","n":"CABDISHAKUUR CALI SALEEBAAN JIBRIIL","m":"252634434555","l":42.1},{"id":"STU0586","n":"NUUR AXMED JAAMAC MAXAMED","m":"252634434970","l":0.6},{"id":"STU0587","n":"MAXAMED AADAN CILMI","m":"252634435322","l":46.8},{"id":"STU0588","n":"CALI AADAN WARSAME TULUX","m":"252634437009","l":27.4},{"id":"STU0590","n":"CABDI FAARAX CILMI","m":"252634438065","l":94.0},{"id":"STU0591","n":"MAXAMUUD AXMED ODEY","m":"252634438151","l":19.7},{"id":"STU0592","n":"HIBO MUKHTAAR JAAMAC MAXAMED","m":"252634438346","l":23.5},{"id":"STU0593","n":"LUUL XAASHI CAWAD CARALE","m":"252634438872","l":87.3},{"id":"STU0594","n":"CABDIRISAAQ JAAMAC AXMED","m":"252634439070","l":37.8},{"id":"STU0595","n":"MAXAMED MAXAMUUD YUUSUF MUUSE","m":"252634439287","l":7.8},{"id":"STU0596","n":"SUHAYB CABDIRAXMAAN XASAN","m":"252634439785","l":32.0},{"id":"STU0597","n":"FAYSAL SALEEBAAN XAASHI DAAHIR","m":"252634440921","l":2.8},{"id":"STU0598","n":"BASHIIR AXMED JAAMAC ROOBLE","m":"252634443681","l":19.7},{"id":"STU0600","n":"JAAMAC CIGE CATEEY","m":"252634449379","l":27.4},{"id":"STU0601","n":"MAXAMUUD CABDIQAADIR SH MAXAMUUD X JAAMAC","m":"252634452745","l":7.8},{"id":"STU0602","n":"CALI MAXAMUUD FAARAX (KORONTO)","m":"252634455361","l":48.6},{"id":"STU0603","n":"MAXAMED CABDIRAXMAAN MUXUMED","m":"252634458662","l":7.8},{"id":"STU0604","n":"XUSEEN CAWIL YUUSUF","m":"252634468626","l":73.0},{"id":"STU0605","n":"SIDIIQ CABDI CISMAAN JAAMAC","m":"252634470380","l":7.8},{"id":"STU0606","n":"MAXAMUD CALI XANDULE","m":"252634475341","l":32.0},{"id":"STU0607","n":"MUKHTAAR MUUSE XIRSI","m":"252634475573","l":27.4},{"id":"STU0608","n":"ISMAACIIL CABDI XASAN","m":"252634480906","l":45.5},{"id":"STU0609","n":"XAMDA XASAN MUUSE CAWED","m":"252634481509","l":80.0},{"id":"STU0610","n":"MAHAD MAXAMED CABDI IBRAAHIM","m":"252634483082","l":53.0},{"id":"STU0611","n":"XAMDA XIRSI SICIID JAAMAC","m":"252634486475","l":92.6},{"id":"STU0612","n":"MAXAMED XUSEEN MAGAN","m":"252634488270","l":32.0},{"id":"STU0613","n":"CILMI SICIID JAAMAC","m":"252634493059","l":45.5},{"id":"STU0614","n":"CABDIRISAAQ MUXUMED CILMI","m":"252634493064","l":75.1},{"id":"STU0615","n":"KHADRA MAXAMED ABOKOR SHEEKH","m":"252634495160","l":76.9},{"id":"STU0616","n":"YAASIIN MAXAMED SHIDE IBRAAHIN","m":"252634496502","l":40.7},{"id":"STU0617","n":"HODAN YUUSUF AXMED","m":"252634501036","l":47.7},{"id":"STU0618","n":"SAMIIRA MAXAMED JAAMAC FAARAX","m":"252634507268","l":64.2},{"id":"STU0619","n":"MUSTAFE ISMAACIIL XASAN MAXAMED","m":"252634507969","l":27.4},{"id":"STU0620","n":"NICIIMA SICIID CABDI AXMED","m":"252634511192","l":82.6},{"id":"STU0621","n":"SAWDA MAXAMED CALI","m":"252634511696","l":54.6},{"id":"STU0622","n":"KAWSAR MAXAMED DUCAALE MAXAMED","m":"252634512140","l":51.3},{"id":"STU0623","n":"HOODO KHADAR CISMAAN GEELE","m":"252634512445","l":72.2},{"id":"STU0624","n":"KAWSAR MAXAMED SICIID","m":"252634513646","l":93.4},{"id":"STU0625","n":"MAXAMUUD AADAN JAAMAC DIIRIYE","m":"252634514058","l":37.8},{"id":"STU0626","n":"CAWO BASHIIR SUUDI XIRSI","m":"252634514157","l":87.7},{"id":"STU0627","n":"SAKARIYE MAXAMED JAAMAC","m":"252634514927","l":27.4},{"id":"STU0628","n":"SUCAAD MAXAMED CALI X XASAN","m":"252634515793","l":24.8},{"id":"STU0629","n":"NUURA CABDIRAXMAAN MAXAMED CISMAAN","m":"252634517511","l":19.7},{"id":"STU0630","n":"SHAAFICI FAARAX CISMAAN","m":"252634518159","l":45.5},{"id":"STU0631","n":"CABDIKARIIN XUSEEN MAXAMED IBRAAHIN","m":"252634520922","l":58.4},{"id":"STU0632","n":"CABDIRISAAQ CIISE QODAX GEEDI","m":"252634524907","l":57.8},{"id":"STU0633","n":"MAXAMED CABDIRAXMAAN CALI","m":"252634525522","l":78.2},{"id":"STU0634","n":"XAFSA CABDILAAHI YUUSUF","m":"252634529281","l":96.2},{"id":"STU0635","n":"IIMAAN FUAAD AXMED SALEEBAAN","m":"252634531065","l":87.8},{"id":"STU0636","n":"NAAFICA KHADAR AXMED","m":"252634531209","l":51.3},{"id":"STU0637","n":"NAJMA AADAN CAWIL MAXAMUUD","m":"252634531800","l":61.6},{"id":"STU0638","n":"MUSCAB SICIID AADAN","m":"252634531988","l":48.6},{"id":"STU0639","n":"FARDUUS CABDIQAADIR CABDILAAHI","m":"252634532256","l":80.5},{"id":"STU0640","n":"YAASMIIN CILMI X JAAMAC","m":"252634532299","l":66.5},{"id":"STU0641","n":"MAARIYA IBRAAHIN AW CALI","m":"252634533498","l":27.4},{"id":"STU0642","n":"MUBAARIG IBRAAHIN AW CALI","m":"252634533529","l":58.4},{"id":"STU0643","n":"ISMAACIIL MAXAMED IBRAAHIM DIIRIYE","m":"252634535391","l":93.7},{"id":"STU0644","n":"XAMDI CAWIL JAAMAC","m":"252634535484","l":94.1},{"id":"STU0645","n":"CABDISALAAN SICIID CABSIIYE","m":"252634535772","l":14.7},{"id":"STU0646","n":"SHARMAAKE YUUSUF MAXAMED XIRSI","m":"252634537405","l":19.7},{"id":"STU0647","n":"NADIIRA MAXAMED BAASHE MAXAMUUD","m":"252634539884","l":19.7},{"id":"STU0648","n":"CABDIJIBAAR FARXAAN SICIID XAASHI","m":"252634540288","l":7.8},{"id":"STU0649","n":"CABDIRAXMAAN CABDILAAHI MAXAMUUD ISMAACIIL","m":"252634541225","l":4.5},{"id":"STU0650","n":"YAASMIIN CIISE AXMED BOQORRE","m":"252634543192","l":75.8},{"id":"STU0651","n":"MUSTAFE MAXAMED IIDLE CILMI","m":"252634546547","l":2.8},{"id":"STU0652","n":"NUURA MAHAD CISMAN","m":"252634548405","l":83.2},{"id":"STU0653","n":"SAFA MAXAMUUD RAABI","m":"252634550400","l":92.0},{"id":"STU0654","n":"SAHRA MAXAMED COLAAD","m":"252634551192","l":14.7},{"id":"STU0655","n":"MAXAMED CAYDIID CUMAR KABADHE","m":"252634551238","l":66.9},{"id":"STU0656","n":"IKRAAN MAXAMUUD DIIRIYE","m":"252634551588","l":75.6},{"id":"STU0657","n":"SALMA YUUSUF IBRAAHIN WARSAME","m":"252634551614","l":89.2},{"id":"STU0658","n":"AYAANLE MAXAMUUD SICIID MAXAMED","m":"252634552065","l":7.8},{"id":"STU0659","n":"MUUSE AADAN AXMED","m":"252634553262","l":19.7},{"id":"STU0660","n":"ADNA AADAN DHOOBLE GUULEED","m":"252634554934","l":86.2},{"id":"STU0661","n":"XAFSA FAYSAL JAAMAC","m":"252634555691","l":97.2},{"id":"STU0662","n":"MUNIIRA XASAN AXMED JAAMAC","m":"252634556854","l":84.1},{"id":"STU0663","n":"SAMIIRA MUSTAFE CALI","m":"252634557894","l":97.5},{"id":"STU0664","n":"YURUB IIMAN CALI","m":"252634557916","l":96.3},{"id":"STU0665","n":"SAHRA CISMAAN NUUR","m":"252634558206","l":92.8},{"id":"STU0666","n":"XAFSA SICIID XASAN MUUSE","m":"252634558256","l":45.5},{"id":"STU0667","n":"NICIIMA YUUSUF AXMED ISMACIIL","m":"252634558403","l":94.7},{"id":"STU0668","n":"XAFSA AADAN XASAN CABDILAAHI","m":"252634559474","l":35.2},{"id":"STU0669","n":"XAMDA MAXAMUUD XASAN XIRSI","m":"252634559987","l":91.7},{"id":"STU0670","n":"NIMCO IBRAAHIN AAR XANDULE","m":"252634560831","l":52.5},{"id":"STU0671","n":"SALMA CALI XUSEEN","m":"252634560871","l":80.4},{"id":"STU0672","n":"AYAAN XIRSI DIIRIYE MAXAMUUD","m":"252634560912","l":43.2},{"id":"STU0673","n":"CIISE AXMED CALI GUULEED","m":"252634562370","l":7.8},{"id":"STU0674","n":"KHADRA CAYDIID AADAN","m":"252634563085","l":93.6},{"id":"STU0675","n":"XAMDA MUXUMED CABDILAAHI CABDILLE","m":"252634563729","l":94.3},{"id":"STU0676","n":"NASIIM CISMAAN MAXAMED BIIXI","m":"252634564656","l":32.0},{"id":"STU0677","n":"AYAAN AXMED CABDILAAHI MAXAMUUD","m":"252634564728","l":76.0},{"id":"STU0678","n":"AMAAL CISMAAN CABDI XANDULE","m":"252634565472","l":80.9},{"id":"STU0679","n":"SAFIYA MAXAMED IIDLE","m":"252634565540","l":14.7},{"id":"STU0680","n":"MUNA XASAN YAASIIN","m":"252634568033","l":84.1},{"id":"STU0681","n":"NAJMA CABDIRAXMAAN JIBRIIL","m":"252634568458","l":7.8},{"id":"STU0682","n":"NAJMA AXMED SICIID CALI","m":"252634568839","l":58.4},{"id":"STU0683","n":"CABDILAAHI JAAMAC XASAN SIYAAD","m":"252634569263","l":23.5},{"id":"STU0684","n":"XAMSE CAWIL CABDILAAHI AXMED","m":"252634569996","l":14.7},{"id":"STU0685","n":"SUHUUR BARE MAXAMED","m":"252634570592","l":97.2},{"id":"STU0686","n":"MUUNA XASAN MAXAMED ISMAACIIL","m":"252634570792","l":77.1},{"id":"STU0687","n":"MAXAMED CABDIRAXMAAN AXMED JAAMAC","m":"252634571171","l":27.4},{"id":"STU0688","n":"SUMAN SICIID YUUSUF AXMED","m":"252634571538","l":55.7},{"id":"STU0689","n":"CABDIRAXMAAN AADAN SICIID MAXAMED","m":"252634571615","l":35.2},{"id":"STU0690","n":"MARWA MAXAMED SICIID FAATAX","m":"252634571668","l":92.4},{"id":"STU0691","n":"XALIIMO AADAN XUSEEN","m":"252634573215","l":79.5},{"id":"STU0692","n":"CAWO CISMAAN CABDILAHI","m":"252634573574","l":43.2},{"id":"STU0693","n":"SUHAYB HAYAAN YUUSUF BUTAALE","m":"252634576234","l":36.6},{"id":"STU0694","n":"CAWIL CABDILAAHI BULAALE DIIRIYE","m":"252634576562","l":35.2},{"id":"STU0695","n":"CABDIQANI MAXAMED BIIXI DIIRIYE","m":"252634577610","l":95.3},{"id":"STU0697","n":"JIMCAALE SALEEBAAN SICIID WARFAA","m":"252634579738","l":39.3},{"id":"STU0699","n":"MUHIIM MAXAMED MUUSE","m":"252634585055","l":95.0},{"id":"STU0700","n":"CABDIRAXMAAN MAXAMED MAXAMUUD CABDILAAHI","m":"252634585989","l":33.7},{"id":"STU0701","n":"ROODA AXMED MAXAMED","m":"252634586178","l":82.3},{"id":"STU0702","n":"CABDISHAKUUR MAXAMUUD CALI X NUUR","m":"252634586358","l":69.0},{"id":"STU0703","n":"HIBAAQ FAARAX SALEEBAAN CILMI","m":"252634586790","l":47.7},{"id":"STU0704","n":"CAWO CALI DAAHIR","m":"252634586950","l":45.5},{"id":"STU0705","n":"UGBAAD XASAN MAXAMED ISMAACIIL","m":"252634591945","l":27.4},{"id":"STU0706","n":"HANI CABDIRAXMAAN MAXAMUUD","m":"252634594065","l":64.2},{"id":"STU0707","n":"DAAHIR CABDI AXMED MAXAMED","m":"252634598733","l":19.7},{"id":"STU0708","n":"KHARDA IBRAAHIM UMAL NUUR","m":"252634598762","l":14.7},{"id":"STU0709","n":"CABDINAASIR MAXAMUUD DUCAALE","m":"252634600734","l":35.2},{"id":"STU0710","n":"DEEQA XASAN AADAN","m":"252634606849","l":76.4},{"id":"STU0711","n":"HIBAAQ KAYD CISMAAN MUXUMED","m":"252634612005","l":94.2},{"id":"STU0712","n":"XAFSA AXMED BARRE","m":"252634612124","l":85.8},{"id":"STU0713","n":"MAXAMED CALI XANDULLE","m":"252634616618","l":67.9},{"id":"STU0714","n":"SAYNAB CABDILAAHI XASAN DUCAALE","m":"252634616627","l":11.6},{"id":"STU0715","n":"ASMA AADAN NUUX","m":"252634616649","l":27.4},{"id":"STU0716","n":"CUMAR CABDIRISAAQ MAXAMED DUBAD","m":"252634616739","l":0.6},{"id":"STU0717","n":"MAXAMED MUXUMED CABDI","m":"252634617658","l":78.5},{"id":"STU0718","n":"SUBEER JAAMAC XIRSI CAWIL","m":"252634617766","l":14.7},{"id":"STU0719","n":"NADIIRA MAXAMUUD XANDULLE WARSAME","m":"252634618017","l":44.2},{"id":"STU0720","n":"KALTUUN SICIID XAYIR DIGAALE","m":"252634618077","l":19.7},{"id":"STU0721","n":"XAMDA CABDIRASHID AYAANLE","m":"252634618415","l":94.8},{"id":"STU0722","n":"CABDIQANI XASAN CALI","m":"252634618589","l":77.8},{"id":"STU0723","n":"BUSHRA MAXAMED SICIID","m":"252634625789","l":78.2},{"id":"STU0724","n":"CAWIL AADAN MAXAMED","m":"252634627897","l":49.6},{"id":"STU0726","n":"MUBAARIK CABDIRAXMAAN AXMED DUCAALE","m":"252634633676","l":4.5},{"id":"STU0727","n":"BARWAAQO CISMAAN CIISE","m":"252634645178","l":55.7},{"id":"STU0728","n":"ISHWAAQ CABDI AYAANLE AADAN","m":"252634646663","l":14.7},{"id":"STU0729","n":"QADAN MAXAMUUD MAXAMED CALI","m":"252634649453","l":70.8},{"id":"STU0730","n":"NICIIMA XASAN CUMAR CABDI","m":"252634651264","l":82.1},{"id":"STU0731","n":"MAXAMED AXMED FAATAX SUGULLE","m":"252634654211","l":7.8},{"id":"STU0732","n":"MARYAN SALEEBAAN ALAALE","m":"252634655423","l":14.7},{"id":"STU0733","n":"CABDIXAKIIN MAXAMUUD CABDIRAXMAAN AXMED","m":"252634658190","l":61.6},{"id":"STU0734","n":"AXMED ISMAACIIL CALI","m":"252634658598","l":17.5},{"id":"STU0735","n":"YURUB XUSEEN DUCAALE WARSAME","m":"252634664473","l":72.7},{"id":"STU0736","n":"ASMA JAAMAC ALLAALE YUUSUF","m":"252634664887","l":92.2},{"id":"STU0737","n":"RIYAAQ SICIID BULAALE","m":"252634667461","l":23.5},{"id":"STU0738","n":"CABDIXAKIIN DAAHIR MAXAMED QABOOJIYE","m":"252634668565","l":54.1},{"id":"STU0739","n":"NAJMA XUSEEN FAARAX ABYAN","m":"252634672058","l":93.1},{"id":"STU0740","n":"CABDILAAHI XIRSI KHALIIF","m":"252634672126","l":14.7},{"id":"STU0741","n":"MILGO MUUSE FAARAX CIGAAL","m":"252634674290","l":32.0},{"id":"STU0742","n":"AMAAL XASAN AADAN","m":"252634674572","l":81.4},{"id":"STU0743","n":"MUXIYADIIN XASAN FAARAX CAWAD","m":"252634675842","l":37.8},{"id":"STU0744","n":"BILAN CABDILAAHI AXMED MAXAMED","m":"252634679135","l":45.5},{"id":"STU0745","n":"MAXAMED CISMAAN HIIRAD","m":"252634680484","l":27.4},{"id":"STU0746","n":"HODON JAAMAC SAALAX ISMAACIIL","m":"252634682843","l":30.0},{"id":"STU0747","n":"AAMINA MAXAMED MAXAMUUD JAAMAC","m":"252634683003","l":68.1},{"id":"STU0748","n":"DEEQ CABDI MAXAMED","m":"252634683961","l":7.8},{"id":"STU0749","n":"MAXAMUUD CUMAR XASAN","m":"252634685596","l":37.8},{"id":"STU0750","n":"NAWAAL CABDIRISAAQ ISMAACIIL XARIIR","m":"252634685598","l":19.7},{"id":"STU0751","n":"RAXMA AADAN AXMED XAASHI","m":"252634686843","l":76.0},{"id":"STU0752","n":"MUUNA XASAN SALEEBAAN","m":"252634687477","l":7.8},{"id":"STU0753","n":"AXMEDKHADAR MAXAMED DAAHIR","m":"252634689480","l":2.8},{"id":"STU0754","n":"CABDILAAHI MAXAMED JAAMAC ISMAACIIL","m":"252634690618","l":27.4},{"id":"STU0755","n":"MARWA CABDI MAXAMED","m":"252634690642","l":57.8},{"id":"STU0756","n":"CABDIWAKIIL CABDIRAXMAAN SALEEBAN XASAN","m":"252634691189","l":7.8},{"id":"STU0757","n":"KALTUUN MAXAMUUD MAXAMED CALI","m":"252634691972","l":89.1},{"id":"STU0758","n":"MAXAMED KHADAR MAXAMED NUUR","m":"252634691998","l":11.6},{"id":"STU0759","n":"SAWDA CABDILAAHI XASAN MAXAMED","m":"252634692260","l":52.0},{"id":"STU0760","n":"CABDISAMED AXMED AADAN ABOKOR","m":"252634693524","l":40.7},{"id":"STU0761","n":"KHADRA AXMED JAAMAC MAXAMED","m":"252634693823","l":45.5},{"id":"STU0762","n":"CABDIXAKIIM JAAMAC MAXAMUUD CUMAR","m":"252634694142","l":27.4},{"id":"STU0763","n":"CABDIRAXMAAN AXMED CIGE MAXAMED","m":"252634695982","l":35.2},{"id":"STU0764","n":"AMIIRA CABDIAXMAAN DAAHIR CABDI","m":"252634696509","l":55.7},{"id":"STU0765","n":"KHAALID CABDIRAXMAAN DAAHIR","m":"252634696524","l":45.5},{"id":"STU0766","n":"ADNA MAXAMED CISMAAN AXMED","m":"252634696612","l":98.8},{"id":"STU0767","n":"CABDALLE MAXAMED MAXAMUUD AXMED","m":"252634697520","l":39.3},{"id":"STU0768","n":"QADAN AXMED NUUR MUXUMED","m":"252634698152","l":70.4},{"id":"STU0769","n":"SAFA MAXAMED SICIID","m":"252634698498","l":14.7},{"id":"STU0770","n":"NAJMA CALI AXMED MAXAMED","m":"252634698580","l":23.5},{"id":"STU0771","n":"MAARIYA SALEEBAAN AADAN NUUR","m":"252634698683","l":54.6},{"id":"STU0772","n":"RIDWAAN MAXAMUUD XASAN JAAMAC","m":"252634698705","l":95.7},{"id":"STU0773","n":"CALI AXMED MUUSE","m":"252634699059","l":45.5},{"id":"STU0774","n":"SAAMIYA CABDIRAXMAAN FAARAX CARAB","m":"252634699428","l":2.8},{"id":"STU0775","n":"CABDIRIXIIN MAXAMUUD AAR DUCAALE","m":"252634699679","l":0.6},{"id":"STU0776","n":"YACQUUB IBRAAHIN MAXAMUUD GEELE","m":"252634700884","l":22.0},{"id":"STU0777","n":"SAXARDIID MAXAMED SAXARDIID AXMED","m":"252634703080","l":54.6},{"id":"STU0778","n":"ASMA YAASIIN SALEEBAAN CABDI","m":"252634703679","l":72.2},{"id":"STU0779","n":"KOWSAR CALI BOODHLE MAXAMUUD","m":"252634704504","l":73.4},{"id":"STU0780","n":"SUHUUR CUMAR CABDIRAXMAAN","m":"252634705882","l":7.8},{"id":"STU0781","n":"SUHAYB RAAGE XASAN CILMI","m":"252634708454","l":7.8},{"id":"STU0782","n":"HODAN AXMED IBRAAHIN WARSAME","m":"252634708578","l":44.2},{"id":"STU0783","n":"CAASHA MUUSE MAXAMED","m":"252634708639","l":71.9},{"id":"STU0784","n":"HANA CABDIQAADIR CALI MUXUMED","m":"252634708647","l":36.6},{"id":"STU0785","n":"NAJAX XASAN SAAHID MAXAMED","m":"252634708752","l":64.8},{"id":"STU0786","n":"AASIYA MAXAMUUD CAWED JAAMAC","m":"252634708839","l":48.6},{"id":"STU0787","n":"KHAALID DIIRIYE JAAMAC","m":"252634709181","l":27.4},{"id":"STU0789","n":"SAFA MAXAMUUD MAXAMED","m":"252634712942","l":80.0},{"id":"STU0790","n":"AASIYA CABDI CALI XALANE","m":"252634713210","l":60.5},{"id":"STU0791","n":"FILSAN CABDIRISAAQ WARSAME CALI","m":"252634714178","l":81.4},{"id":"STU0792","n":"KHADRA CABDILAAHI MAXAMED","m":"252634714240","l":96.8},{"id":"STU0793","n":"MUBAARIG XUSEEN JAAMAC CALI","m":"252634714541","l":7.8},{"id":"STU0794","n":"FARDUUS CABDIKARIIN AXMED","m":"252634714652","l":32.0},{"id":"STU0795","n":"XAMDA KEYSE CABDI","m":"252634714967","l":64.8},{"id":"STU0796","n":"ROODA MAXAMUUD ISXAAQ AXMED","m":"252634717094","l":47.7},{"id":"STU0797","n":"NACIIMA MUUSE AADAN FAARAX","m":"252634717389","l":23.5},{"id":"STU0798","n":"JUWEERIYE JAAMAC CAWIL","m":"252634718139","l":37.8},{"id":"STU0799","n":"MARYAN XASAN AYAANLE CILEEYE","m":"252634718272","l":35.2},{"id":"STU0800","n":"NASRA MAXAMUUD XUSEEN MAXAMED","m":"252634719318","l":62.4},{"id":"STU0801","n":"FADXA CILMI YUUSUF","m":"252634720818","l":49.6},{"id":"STU0802","n":"SUCAAD ISMAACIIL X MUUSE","m":"252634722515","l":83.7},{"id":"STU0803","n":"SHAMIS DAAHIR BULAALE JAAMAC","m":"252634723081","l":23.5},{"id":"STU0804","n":"SAGAL CABDIRAXMAAN BASHIIR AXMED","m":"252634723800","l":98.4},{"id":"STU0805","n":"MUMTAAS XUSEEN CABDI","m":"252634723963","l":17.5},{"id":"STU0806","n":"NADA AXMED YUUSUF MAXAMED","m":"252634724667","l":77.1},{"id":"STU0807","n":"JAMAAL CABDIQAADIR JAAMAC","m":"252634725449","l":7.8},{"id":"STU0808","n":"SAGAL CABDIRAXMAAN YUUSUF FAARAX","m":"252634725802","l":33.7},{"id":"STU0810","n":"XAMDA AADAN JAAMAC SICIID","m":"252634726130","l":82.1},{"id":"STU0811","n":"SUHUUR CABDIRAXMAAN XUSEEN LIBAAX","m":"252634726542","l":84.4},{"id":"STU0812","n":"SALMA ISMAACIIL AXMED","m":"252634727137","l":27.4},{"id":"STU0813","n":"LUUL CABDINAASIR JAAMAC","m":"252634727688","l":95.1},{"id":"STU0814","n":"CABDI MAXAMED KAAHIN","m":"252634728054","l":64.2},{"id":"STU0815","n":"BASHIIR IBRAAHIN AADAN","m":"252634728323","l":17.5},{"id":"STU0816","n":"SAYNAB CILMI LIIBAAN JAAMAC","m":"252634729951","l":69.0},{"id":"STU0817","n":"XANAAN FARXAAN IBRAAHIN JAAMAC","m":"252634730039","l":14.7},{"id":"STU0818","n":"AMAAL FAYSAL JAAMAC","m":"252634732221","l":97.6},{"id":"STU0819","n":"AXMED CABDULAAHI BARRE","m":"252634732500","l":27.4},{"id":"STU0820","n":"MUNA ABDIQAALIB SAHL","m":"252634734202","l":40.7},{"id":"STU0821","n":"NIMCO CABDILAAHI CALI DIIRIYE","m":"252634734666","l":70.0},{"id":"STU0822","n":"NIMCO JAAMAC XASAN","m":"252634734797","l":0.6},{"id":"STU0823","n":"AXMED XAMSE CALI XIRSI","m":"252634736210","l":33.7},{"id":"STU0824","n":"DR YUSUOF AXMED CALI ARDO","m":"252634736281","l":45.5},{"id":"STU0825","n":"MAXAMED KAYSE MAXAMED","m":"252634738907","l":2.8},{"id":"STU0826","n":"XAFSA YUUSUF MAXAMUUD","m":"252634739839","l":79.5},{"id":"STU0827","n":"CABDIRIXIIN MUUSE CISMAAN HAARUUN","m":"252634740288","l":65.9},{"id":"STU0828","n":"NIMCO KHALIIF AXMED","m":"252634741449","l":37.8},{"id":"STU0829","n":"AADAN AXMED AADAN IBRAAHIM","m":"252634741773","l":67.3},{"id":"STU0830","n":"XAMDI MAXAMED AXMED JAAMAC","m":"252634741990","l":76.6},{"id":"STU0831","n":"CABDILAAHI ISMAACIIL CAWAD","m":"252634742518","l":4.5},{"id":"STU0832","n":"NIMCO CUMAR CALI CIISE","m":"252634742562","l":94.1},{"id":"STU0833","n":"AAMINA CALI NUUX","m":"252634744361","l":69.3},{"id":"STU0834","n":"CABDICASIIS CIISE AADAN WEYD","m":"252634744816","l":59.7},{"id":"STU0835","n":"FAADUMO MAXAMED CABDILAAHI","m":"252634745366","l":63.6},{"id":"STU0836","n":"HOODO XAMSE CABDI MAXAMUUD","m":"252634745401","l":84.8},{"id":"STU0837","n":"NAJAX AXMED XIRSI","m":"252634746220","l":92.0},{"id":"STU0838","n":"JAAMAC AXMED BILE MAXAMED","m":"252634746443","l":44.2},{"id":"STU0839","n":"AMIIRA SALEEBAAN FAARAX JAAMAC","m":"252634746695","l":94.8},{"id":"STU0840","n":"FARAX AXMED MAXAMED MAXAMUUD","m":"252634746885","l":32.0},{"id":"STU0841","n":"ASMA XUSEEN JAAMAC","m":"252634747692","l":76.9},{"id":"STU0842","n":"MARWA MAXAMUUD RAABI MIRE","m":"252634747918","l":66.9},{"id":"STU0843","n":"NUURALCAYN YAASIIN AXMED WARSAME","m":"252634748224","l":67.9},{"id":"STU0844","n":"IBRAAHIM XIRSI MAXAMED SAMATAR","m":"252634748380","l":97.5},{"id":"STU0845","n":"SADAAM CABDI BAASHE","m":"252634749224","l":24.8},{"id":"STU0846","n":"CAWO MAXAMED DIIRIYE XAYD","m":"252634749429","l":32.0},{"id":"STU0847","n":"MUMTAAS AXMED SICIID XUSEEN","m":"252634750440","l":98.5},{"id":"STU0848","n":"HUDA CABDIRAXMAAN FAARAX MAXAMUUD","m":"252634750631","l":94.9},{"id":"STU0849","n":"XAMDA AXMED YUUSUF","m":"252634751004","l":90.7},{"id":"STU0850","n":"BARWAAQO MAXAMED MAXAMUUD IBRAAHIN","m":"252634751387","l":91.4},{"id":"STU0851","n":"MARWA SULDAAN XUSEEN","m":"252634752249","l":84.6},{"id":"STU0852","n":"SALMA CABDIQANI IBRAAHIN AYAANLE","m":"252634752894","l":70.0},{"id":"STU0854","n":"MALYUUN CISMAAN AXMED WARSAME","m":"252634755100","l":66.5},{"id":"STU0855","n":"UBAX ISMAACIIL MAXAMUUD AXMED","m":"252634755908","l":43.2},{"id":"STU0856","n":"FAYSA SICIID JAAMAC FAARAX","m":"252634755929","l":14.7},{"id":"STU0857","n":"INTIFAAC CABDIRASHIID SICIID ISMACIIL","m":"252634757389","l":65.9},{"id":"STU0858","n":"YAXYE FUAAD YUUSUF ISMAACIL","m":"252634757456","l":81.6},{"id":"STU0859","n":"ADNA SALEEBAAN CABDI AXMED","m":"252634757458","l":73.2},{"id":"STU0860","n":"RAAQIYA CABDILAAHI AXMED DHUXUL","m":"252634757970","l":83.9},{"id":"STU0861","n":"SHUGRI MAXAMUUD JAAMAC ISMACIIL","m":"252634758821","l":88.8},{"id":"STU0862","n":"CABDIRAXMAAN CABDILAAHI SALEEBAAN","m":"252634759179","l":27.4},{"id":"STU0863","n":"NIMCO SALEEBAAN AXMED CARAB","m":"252634759332","l":73.7},{"id":"STU0864","n":"CABDISAMED MAXAMED IBRAAHIN TAWAKAL","m":"252634761632","l":14.7},{"id":"STU0865","n":"CUMAR FAARAX XADHIGLE NUUR","m":"252634762115","l":69.0},{"id":"STU0866","n":"NIMCO CABDIRASHIID FAARAX CALI","m":"252634762210","l":71.1},{"id":"STU0867","n":"NIMCO FAARAX CILMI","m":"252634763728","l":24.8},{"id":"STU0868","n":"MAXAMED CABDIQANI SAALAX","m":"252634765071","l":23.5},{"id":"STU0869","n":"COSOB BASHIIR XASAN","m":"252634767771","l":56.3},{"id":"STU0870","n":"FAADUMO MAXAMUUD NUUR CALI","m":"252634773935","l":95.4},{"id":"STU0871","n":"SAAMIYA FAARAX CABDI ISMAACIIL","m":"252634782057","l":45.5},{"id":"STU0872","n":"SUBEER CABDIRAXMAAN AXMED","m":"252634787266","l":70.8},{"id":"STU0873","n":"CABDICASIIS AADAN DIIRIYE","m":"252634789915","l":62.8},{"id":"STU0874","n":"MAXAMED MAXAMUUD ABOKOR XIRSI","m":"252634793123","l":19.7},{"id":"STU0876","n":"MAXAMED CABDI CILMI JAAMAC","m":"252634796180","l":96.7},{"id":"STU0877","n":"SAYNAB XASAN CABDILAAHI AXMED","m":"252634796600","l":90.3},{"id":"STU0878","n":"CABDICASIIS MAXAMUUD CABDIRXMAAN MAXAMED","m":"252634801607","l":14.7},{"id":"STU0879","n":"NAJMA XASAN MAXAMED CISMAAN","m":"252634801834","l":75.4},{"id":"STU0880","n":"ROODA JAAMAC CALI MAXAMUUD","m":"252634804377","l":79.8},{"id":"STU0881","n":"SAHRA IBRAAHIM DAAHIR BULAALE","m":"252634804617","l":69.5},{"id":"STU0882","n":"CABDIWADUUD CABDOW MAXAMED JAAMAC","m":"252634805681","l":27.4},{"id":"STU0883","n":"BILAAL XASAN AXMED","m":"252634808943","l":49.6},{"id":"STU0884","n":"AAMINA CAWAD HURUUSE ISMAACIIL","m":"252634808999","l":53.6},{"id":"STU0885","n":"SACDIYA YUUSUF CABDI KAAHIN","m":"252634809140","l":14.7},{"id":"STU0886","n":"MAXAMED AADAN CUMAR FAARAX","m":"252634809865","l":23.5},{"id":"STU0887","n":"CABDIXAMIID MUSTAFE XASAN JAAMAC","m":"252634812293","l":7.8},{"id":"STU0888","n":"FAADUMO AXMED MAXAMED","m":"252634812391","l":27.4},{"id":"STU0889","n":"NAJMA XASAN CAWAD","m":"252634812940","l":57.8},{"id":"STU0890","n":"YAASIIN CABDIRAXMAAN YUUSUF","m":"252634812960","l":82.3},{"id":"STU0891","n":"CABDIRAXMAAN CUMAR SAALAX","m":"252634813244","l":77.3},{"id":"STU0892","n":"BADRA SALEEBAAN JAAMAC","m":"252634813611","l":60.1},{"id":"STU0893","n":"MUHIIM MAXAMUUD CABDIRAXMAAN MAXAMED","m":"252634815549","l":53.6},{"id":"STU0894","n":"CABDIFATAAX CAWIL IBRAAHIM","m":"252634816259","l":58.4},{"id":"STU0895","n":"NACIIMA CABDIRAXMAAN JIBRIIL AADAN","m":"252634817042","l":98.5},{"id":"STU0896","n":"AYAAN CABDIRAXMAAN JAAMAC CALI","m":"252634817991","l":90.3},{"id":"STU0897","n":"AXMED CABDILAAH CABDI ODAY","m":"252634818614","l":57.0},{"id":"STU0898","n":"NMCO CABDIRISAAQ JAAMAC AXMED","m":"252634819827","l":99.4},{"id":"STU0899","n":"CAWO KHADAR CAWIL","m":"252634821002","l":90.6},{"id":"STU0900","n":"MUSTAFE CISMAAN JAAMAC","m":"252634822219","l":17.5},{"id":"STU0901","n":"FARXIYA MAXAMED AYAANLE","m":"252634822804","l":14.7},{"id":"STU0902","n":"AMIIRA YUUSUF IBRAAHIM WARSAME","m":"252634823491","l":94.6},{"id":"STU0903","n":"CABDIRASHIID AADAN WARSAME AXMED","m":"252634825414","l":27.4},{"id":"STU0904","n":"ASMA KHALIIF CUMAR NUUR","m":"252634825456","l":84.1},{"id":"STU0905","n":"SALMAAN SIDIIQ SALEEBAAN","m":"252634829884","l":11.6},{"id":"STU0906","n":"CABDISHUKUUR JAAMAC MAXAMUUD CUMAR","m":"252634848084","l":23.5},{"id":"STU0907","n":"KALTUUN MAXAMED IBRAAHIN WARSAME","m":"252634848932","l":22.0},{"id":"STU0908","n":"AAMINA MUUSE MAXAMED KAAHIN","m":"252634851391","l":40.7},{"id":"STU0909","n":"YAXYE CALI JAAMAC GEEDI","m":"252634852605","l":74.6},{"id":"STU0910","n":"CABDICASIIS XUSEEN CISMAAN","m":"252634852911","l":51.3},{"id":"STU0911","n":"CABDIRISAAQ AXMED CISMAAN CAWL","m":"252634854167","l":14.7},{"id":"STU0912","n":"BASHIIR AXMED XASAN HAYAAN","m":"252634855195","l":54.6},{"id":"STU0913","n":"NIMCO SALEEBAAN SUGAAL WARSAME","m":"252634855323","l":14.7},{"id":"STU0914","n":"SAKERIYE MAXAMED ISMAACIIL JAAMAC","m":"252634855993","l":14.7},{"id":"STU0915","n":"MAXAMED FAARAX MAXAMED CABDILAAHI","m":"252634856594","l":60.1},{"id":"STU0916","n":"HIBAAQ IBRAAHIN FAARAX CARAB","m":"252634856843","l":97.0},{"id":"STU0917","n":"IFRAAX AXMED MAXAMUUD","m":"252634856945","l":89.9},{"id":"STU0918","n":"SALMA XAAJI XIRSI MAXAMED","m":"252634856972","l":87.2},{"id":"STU0919","n":"SAWDA XIRSI MAXAMED CILMI","m":"252634856973","l":66.3},{"id":"STU0920","n":"SAFIYA MAXAMUUD MAXAMED QASAAL","m":"252634857383","l":81.2},{"id":"STU0921","n":"SICIID NUUX ISMAACIIL CIID","m":"252634857414","l":0.6},{"id":"STU0922","n":"YUUSUF XASAN DIGAALE","m":"252634858008","l":43.2},{"id":"STU0923","n":"AYAAN FAARAX HURE KAARSHE","m":"252634858309","l":32.0},{"id":"STU0924","n":"CABDIRISAAQ BULAALE XIRSI","m":"252634858824","l":70.8},{"id":"STU0925","n":"SAALAX MAXAMED BULYAX JAAMAC","m":"252634861918","l":32.0},{"id":"STU0926","n":"QADAN MAXAMED CARTAN","m":"252634864815","l":79.1},{"id":"STU0927","n":"BARKHAD AADAN JAAMAC","m":"252634866060","l":35.2},{"id":"STU0928","n":"AXMED XUSEEN MAXAMED CABDALLA","m":"252634868649","l":65.9},{"id":"STU0929","n":"SHAAFICI FARXAAN CARAB XIRSI","m":"252634881140","l":47.7},{"id":"STU0930","n":"SAHRA AXMED JAAMAC ABSIIYE","m":"252634881357","l":44.2},{"id":"STU0931","n":"IDIL CALI XASAN MAXAMED","m":"252634881724","l":96.1},{"id":"STU0932","n":"NIMCO SHAAKIR DEEQ CABDI","m":"252634884726","l":32.0},{"id":"STU0933","n":"FOOSIYA MAXAMUUD WARSAME","m":"252634886451","l":36.6},{"id":"STU0934","n":"MISKI CABDIRAXMAAN CABDILAAHI BILE","m":"252634886881","l":43.2},{"id":"STU0935","n":"NICIIMA AXMED MAXAMED DAAHIR","m":"252634887240","l":85.1},{"id":"STU0936","n":"CABDILAAHI XIRSI ISMAACIIL DUCAALE","m":"252634887519","l":57.8},{"id":"STU0937","n":"AMAAL CABDIJIBAAR MAXAMED CABDI","m":"252634888513","l":35.2},{"id":"STU0938","n":"KHADAR CUMAR YASIR","m":"252634888721","l":42.1},{"id":"STU0939","n":"MUHIIM CABDIRISAAQ MAXAMED WARSAME","m":"252634890485","l":2.8},{"id":"STU0940","n":"MUSTAFE CABDIRAXMAAN XASAN","m":"252634890499","l":42.1},{"id":"STU0941","n":"AYAAN MAXAMUUD AXMED DUCAALE","m":"252634891153","l":53.6},{"id":"STU0942","n":"AXMED BIIXI AXMED","m":"252634892607","l":7.8},{"id":"STU0944","n":"XASFA KHADAR JAAMAC MAAX","m":"252634895552","l":99.2},{"id":"STU0945","n":"CABDI CALI MAXAMED KHALIIF","m":"252634895617","l":22.0},{"id":"STU0946","n":"CABDIRAXIIM XASAN CAWED AADAN","m":"252634895891","l":14.7},{"id":"STU0947","n":"BARWAAQO CABDINUUR XUSEEN MATAAN","m":"252634897150","l":0.6},{"id":"STU0948","n":"XAMSE MUUSE ISMAACIIL GUULEED","m":"252634898145","l":45.5},{"id":"STU0949","n":"HOODO DIIRIYE AXMED CABDI","m":"252634898180","l":65.9},{"id":"STU0950","n":"AXMED MAXAMED YUUSUF XUSEEN","m":"252634899558","l":7.8},{"id":"STU0951","n":"ABOKOR CUMAR MAXAMUUD XASAN","m":"252634899561","l":14.7},{"id":"STU0952","n":"CABDISAMED YUUSUF ISMAACIIL CABDILAAHI","m":"252634899799","l":57.8},{"id":"STU0953","n":"AMAL IBRAAHIM SULUB MAXAMUUD","m":"252634907855","l":7.8},{"id":"STU0954","n":"CABDIMAJIID BASHIIR CABDI","m":"252634920391","l":0.6},{"id":"STU0955","n":"CABDIRAXMAAN XASSAN FAARAX CILMI","m":"252634940433","l":98.1},{"id":"STU0956","n":"FAADUMO MAXAMUUD CABDILAAHI CIISE","m":"252634941160","l":47.7},{"id":"STU0957","n":"YAXYE CABDIRISAAQ NUUR CARAALE","m":"252634941544","l":40.7},{"id":"STU0958","n":"CABDIQANI AADAN AXMED XIRSI","m":"252634942929","l":7.8},{"id":"STU0959","n":"CABDIQANI DAYR CIISE SEED","m":"252634943291","l":2.8},{"id":"STU0960","n":"CABDIRAXIIN YAASIIN MAXAMED X AADAN","m":"252634946400","l":89.8},{"id":"STU0961","n":"CABDIRAXMAAN AXMED SICIID CALI","m":"252634948015","l":85.3},{"id":"STU0962","n":"NASRA SALEEBAAN CUMAR YUUSUF","m":"252634948209","l":19.7},{"id":"STU0963","n":"SAFIYA CALI CABDI JIBRIIL","m":"252634949878","l":7.8},{"id":"STU0964","n":"ASMA SALAAD CALI","m":"252634953210","l":27.4},{"id":"STU0965","n":"CABDICASIIS HAYBE CALI SALEEBAAN","m":"252634953233","l":11.6},{"id":"STU0966","n":"SAKARIYE CABDILAAHI XASAN","m":"252634953268","l":14.7},{"id":"STU0967","n":"CABDIXAKIIN XAMUUUD CISMAAN","m":"252634956020","l":52.0},{"id":"STU0968","n":"CUMAR XUSSEN SAALAX CALI","m":"252634957062","l":11.6},{"id":"STU0969","n":"NIMCO CABDIRAXMAAN YUUSUF CABDI","m":"252634957380","l":42.1},{"id":"STU0970","n":"MAXAMED DAAUUD CISMAAN AXMED","m":"252634964620","l":2.8},{"id":"STU0971","n":"AXMED YUUSUF SAHAL","m":"252634966077","l":27.4},{"id":"STU0972","n":"MAXAMED SICIID ABOKOR FAARAX","m":"252634966947","l":51.3},{"id":"STU0973","n":"CABDIRAXMAAN KHADAR MAXAMUUD GEELLE","m":"252634967150","l":37.8},{"id":"STU0974","n":"CAATIKA CABDIKARIIM XUSEEN MAXAMED","m":"252634967200","l":54.6},{"id":"STU0975","n":"NUUX JAAMAC CABDI","m":"252634981159","l":33.7},{"id":"STU0976","n":"CABDIKARIIN MAXAMED YUUSUF XASAN","m":"252634982596","l":70.0},{"id":"STU0977","n":"SAHAL YAASIIN XASAN CALI","m":"252634990882","l":32.0},{"id":"STU0978","n":"NASRA YUUSUF FAARAX","m":"252634991314","l":2.8},{"id":"STU0979","n":"FAADIMO XASAN AXMED ISMAACIIL","m":"252634991975","l":19.7},{"id":"STU0980","n":"MARYAMA MAXAMUUD WARSAME","m":"252634995091","l":81.2},{"id":"STU0981","n":"MAXAMED KHADAR MAXAMED CABDI","m":"252634995826","l":7.8},{"id":"STU0982","n":"MAXAMUUD MAXAMED GUULEED ABOKOR","m":"252634998160","l":35.2},{"id":"STU0983","n":"NACIIMA CIISE CALI","m":"252634998883","l":79.1},{"id":"STU0984","n":"XAYAAD MAXAMED DIIRIYE CABDILAAHI","m":"252636022296","l":49.6},{"id":"STU0986","n":"CABDIRISAAQ AXMED CABDILAAHI","m":"252636022298","l":23.5},{"id":"STU0987","n":"MARYAMA MAXAMUUD CALI","m":"252636022385","l":14.7},{"id":"STU0988","n":"XAMSE AXMED MAXAMED YUUSUF","m":"252636022656","l":7.8},{"id":"STU0989","n":"DEEQA AXMED BARRE","m":"252636022731","l":57.0},{"id":"STU0990","n":"NIMCO NAASIR RAABI","m":"252636023593","l":35.2},{"id":"STU0991","n":"NASRA CALI AXMED","m":"252636023620","l":60.5},{"id":"STU0992","n":"MUNA JAAMAC AXMED CCABDI","m":"252636023621","l":86.8},{"id":"STU0993","n":"SAYNAB DIIRIYE AXMED CABDI","m":"252636024128","l":11.6},{"id":"STU0994","n":"AYAAN IBRAAHIM MAXAMUUD","m":"252636024178","l":55.7},{"id":"STU0995","n":"SAWDA MAXAMUUD SALEEBAAN","m":"252636024212","l":58.4},{"id":"STU0996","n":"BEDRA CABDI YUUSUF CIGE","m":"252636024500","l":64.8},{"id":"STU0997","n":"ASMA MAXAMED SALEEBAAN","m":"252636024546","l":24.8},{"id":"STU0998","n":"ASMA AXMED NUUX","m":"252636024923","l":2.8},{"id":"STU0999","n":"CABDILAAHI JAAMAC X CISMAAN MAXAMED","m":"252636024979","l":11.6},{"id":"STU1000","n":"IDIL SHABCAAN MAXAMUUD","m":"252636030653","l":2.8},{"id":"STU1001","n":"MAXAMUUD CAWIL MAXAMUUD ISMAACII","m":"252636031206","l":23.5},{"id":"STU1002","n":"SAMIIRA CABDILAAHI NADIIF","m":"252636036223","l":83.7},{"id":"STU1003","n":"IXSAAAN FARXAAN JAAMAC","m":"252636037528","l":87.6},{"id":"STU1004","n":"FARDUUS MUUSE CABDI","m":"252636037610","l":74.9},{"id":"STU1005","n":"MAXAMED CABDIRASHIID XIRSI","m":"252636037779","l":17.5},{"id":"STU1006","n":"BARWAAQO RROOBLE XAYD","m":"252636037968","l":51.3},{"id":"STU1007","n":"XAFSA CABDISIRAAQ MUXUMED","m":"252636038068","l":69.3},{"id":"STU1008","n":"NIMCO SALEEBAAN XIRSI","m":"252636038088","l":45.5},{"id":"STU1009","n":"NUURA MAXAMED MUUSE ISMAACIIL","m":"252636038182","l":83.2},{"id":"STU1010","n":"NASIIM CABDICASIIS MAXAMED","m":"252636038890","l":35.2},{"id":"STU1011","n":"CABDIRAXMAAN XASAN MAXAMED FIDHIN","m":"252636060249","l":7.8},{"id":"STU1012","n":"MAYMUUN IBRAAHIM SUUDI","m":"252636060301","l":40.7},{"id":"STU1013","n":"MAXAMED JAAMAC NUUR FAAHIYE","m":"252636060793","l":7.8},{"id":"STU1014","n":"MARWA CAYDIID XIRSI MAXAMED","m":"252636061154","l":66.5},{"id":"STU1015","n":"NIMCO CABDIRAXMAAN CIID","m":"252636061324","l":87.0},{"id":"STU1016","n":"FARXIYA CABDI SALEEBAAN","m":"252636062233","l":19.7},{"id":"STU1017","n":"HANAD SALEEBAAN AWCIISE","m":"252636062961","l":58.4},{"id":"STU1018","n":"SUMAYA CABDILAAHI ROOBLE","m":"252636081587","l":30.0},{"id":"STU1019","n":"KHAALID XIRSI MUXUMED","m":"252636081714","l":54.1},{"id":"STU1020","n":"MUUSE IBRAAHIN CISMAAN","m":"252636081736","l":62.1},{"id":"STU1021","n":"IDIL MAXAMED CALI","m":"252636082379","l":61.1},{"id":"STU1022","n":"NAJAX SALEEBAAN MAXAMUUD RAYGAL","m":"252636082529","l":63.2},{"id":"STU1023","n":"UMULKHAYR AXMED CISMAAN MIRE","m":"252636083103","l":55.7},{"id":"STU1024","n":"FAADUMO MAXAMUUD AADAN","m":"252636083293","l":77.2},{"id":"STU1025","n":"CABDIRISAAQ CALI XUSEEN","m":"252636083364","l":22.0},{"id":"STU1026","n":"RAYAAN IBRAAHIM CISMAAN","m":"252636083420","l":68.6},{"id":"STU1027","n":"NAJMA SICIID MAXAMED AXMED","m":"252636083494","l":81.0},{"id":"STU1028","n":"NASHAAD FARXAAN AXMED","m":"252636083687","l":88.8},{"id":"STU1029","n":"FAADUMO MAXAMED AADAN","m":"252636083694","l":74.9},{"id":"STU1030","n":"XAMDA CABDILAAHI AXMED SAMATAR","m":"252636083798","l":40.7},{"id":"STU1031","n":"ANIISA AXMED MAXAMED","m":"252636084015","l":51.3},{"id":"STU1032","n":"JAMIILA SALEEBAAN AXMED","m":"252636084019","l":37.8},{"id":"STU1033","n":"HIBO ISMAACIIL MAXAMUUD CABDI","m":"252636098161","l":83.2},{"id":"STU1034","n":"MUSHTAAQ AXMED CALI JAAMAC","m":"252636108619","l":68.6},{"id":"STU1035","n":"CABDIRAXMAAN MAXAMED HAYBE GALAAL","m":"252636109240","l":72.2},{"id":"STU1036","n":"SALMA MAXAMED AXMED","m":"252636109579","l":22.0},{"id":"STU1037","n":"CABDILAAHI CUMAR DIIRIYE","m":"252636109765","l":52.5},{"id":"STU1038","n":"AYAAN XASAN CALI CAABI","m":"252636109797","l":49.6},{"id":"STU1039","n":"XAFSA BAASHE SALEEBAAN","m":"252636109887","l":49.6},{"id":"STU1040","n":"CABDISALAAN NAASIR SICIID","m":"252636110404","l":65.9},{"id":"STU1041","n":"FAHIIMA MAXAMED IBRAAHIN SAMATAR","m":"252636110559","l":81.9},{"id":"STU1042","n":"XANAAN XASAN AADAN DIRIR","m":"252636110642","l":40.7},{"id":"STU1043","n":"FAADUMO XIRSI CALI FAARAX","m":"252636110786","l":81.8},{"id":"STU1044","n":"FAHIIMA JAAMAC ISMAACIIL","m":"252636110854","l":14.7},{"id":"STU1045","n":"NAJAX MUUSE XASAN","m":"252636111052","l":93.5},{"id":"STU1046","n":"NUURA XIRSI CASHUUR GUULEED","m":"252636111131","l":7.8},{"id":"STU1047","n":"MAXAMED CALI AADAN","m":"252636111231","l":23.5},{"id":"STU1048","n":"NADIIRA SICIIDD CABDILAAHI DUCAALE","m":"252636138407","l":2.8},{"id":"STU1049","n":"MAXAMED AXMED DIIRIYE","m":"252636139054","l":64.8},{"id":"STU1050","n":"NUURA MAXAMED DUCAALE MAXAMED","m":"252636139161","l":19.7},{"id":"STU1051","n":"MAXAMED XASAN AW MUUSE","m":"252636139386","l":40.7},{"id":"STU1052","n":"MAARIYA AADAN IBRAAHIN","m":"252636139553","l":49.6},{"id":"STU1053","n":"IIDO FAARAX YUUSUF","m":"252636139763","l":94.2},{"id":"STU1054","n":"ASMA SICIID AADAN","m":"252636139789","l":52.5},{"id":"STU1055","n":"CAASHA CABDIRAXMAAN CABDILAAHI SICIID","m":"252636140219","l":2.8},{"id":"STU1056","n":"KHAALID MAXAMUUD MUUSE","m":"252636140305","l":0.6},{"id":"STU1057","n":"SAMIIRA CABDI JAAMAC CABDILAAHI","m":"252636140334","l":56.3},{"id":"STU1058","n":"BARWAAQO JAAMAC CABDI","m":"252636140520","l":47.7},{"id":"STU1059","n":"NADA IBRAAHIM MUUSE QASAAL","m":"252636141105","l":7.8},{"id":"STU1060","n":"CAWO MAXAMED CABDI XASAN","m":"252636145026","l":42.1},{"id":"STU1061","n":"HINDA XASAN FAARAX","m":"252636153533","l":22.0},{"id":"STU1062","n":"AMAAL IDIRIS ODOWAA","m":"252636161369","l":85.2},{"id":"STU1063","n":"ROODA MUBAARIK MAXAMED WARSAME","m":"252636161457","l":58.4},{"id":"STU1064","n":"SAKARIYE CIISE IBRAAHIN","m":"252636162173","l":70.8},{"id":"STU1065","n":"CAWO CABRIRAXMAAN CALI","m":"252636162467","l":27.4},{"id":"STU1066","n":"ISRA CABDIRAXMAAN XASAN NUUR","m":"252636190358","l":75.4},{"id":"STU1067","n":"KAWSAR IBRAAHIN MAXAMED CAWED","m":"252636190726","l":23.5},{"id":"STU1068","n":"SAGAL CALI XUSEEN DIIRIYE","m":"252636190753","l":76.4},{"id":"STU1070","n":"ASMA MUUSE CALI DIIRIYE","m":"252636191020","l":87.8},{"id":"STU1071","n":"MUMTAAS MAXAMED MUUSE CASHUUR","m":"252636191332","l":23.5},{"id":"STU1072","n":"SAKARIYE AXMED CABDILAAHI","m":"252636191398","l":11.6},{"id":"STU1073","n":"RAXMA MAXAMED MUUSE CILMI","m":"252636191430","l":71.6},{"id":"STU1074","n":"KALTUUN XUSSEN IBRAAHIN MAXAMED","m":"252636191437","l":89.3},{"id":"STU1075","n":"CABDIFAATAX MAXAMED FAARAX","m":"252636192500","l":54.6},{"id":"STU1076","n":"SAMSAM CABDIRAXMAAN SAALAX","m":"252636192509","l":71.1},{"id":"STU1077","n":"FOOSIYA XASAN SHIRE","m":"252636192657","l":63.6},{"id":"STU1078","n":"CAWO MUUSE AXMED","m":"252636217442","l":64.2},{"id":"STU1079","n":"NASRA IBRAAHIN AADAN","m":"252636218893","l":14.7},{"id":"STU1080","n":"JUWEERIYA CABDIRISAAQ CISMAAN","m":"252636224228","l":89.6},{"id":"STU1081","n":"TAYASIIR CABDINUUR ISMAACIIL","m":"252636224565","l":27.4},{"id":"STU1082","n":"CABDIRISAAQ CABDILAAHI MUUSE","m":"252636224637","l":30.0},{"id":"STU1083","n":"IBRAAHIM CABDIMAJIID MAXAMED","m":"252636224660","l":52.0},{"id":"STU1084","n":"CAWAALE AADAN MAXAMUUD CAWAALE","m":"252636224731","l":14.7},{"id":"STU1085","n":"SAYNAB JAAMAC CABDI","m":"252636225417","l":14.7},{"id":"STU1086","n":"UMALKHAYR CALI CAYDIID","m":"252636225702","l":32.0},{"id":"STU1087","n":"SAHRA MAXAMED SAMATAR","m":"252636231646","l":32.0},{"id":"STU1088","n":"MUMTAAS CABDIRASHIID CABDILAAHI DUCAALE","m":"252636245337","l":19.7},{"id":"STU1089","n":"NIMCO AXMED XIRSI","m":"252636245919","l":85.1},{"id":"STU1090","n":"CASIISA SICIID CABDILAAHI","m":"252636245946","l":63.6},{"id":"STU1091","n":"MUNA MAXAMUUD MUUSE","m":"252636246150","l":11.6},{"id":"STU1092","n":"SAWDA CIISE CAATEEYE","m":"252636246355","l":27.4},{"id":"STU1093","n":"SALMA CABDILAAHI YUUSUF CARTAN","m":"252636246831","l":39.3},{"id":"STU1094","n":"MUSHTAAQ CABDIRISAAQ XUSEEN","m":"252636246869","l":92.1},{"id":"STU1096","n":"MUWAAHIB MAXAMUUD IBRAAHIN ISMACIIL","m":"252636247220","l":32.0},{"id":"STU1097","n":"AYAAN CIISE CALI","m":"252636247223","l":58.4},{"id":"STU1098","n":"SHAADIYA MADAR MAXAMED","m":"252636247521","l":94.9},{"id":"STU1099","n":"CABDIQANI CISMAAN AXMED ROOBLE","m":"252636247860","l":35.2},{"id":"STU1100","n":"SALMA CALI IBRAAHIN MAXAMUUD","m":"252636248004","l":96.7},{"id":"STU1101","n":"SICIID AXMED XAASHI ABOKOR","m":"252636271206","l":2.8},{"id":"STU1102","n":"KHADRA CABDISAMED DAAHIR","m":"252636271344","l":95.3},{"id":"STU1103","n":"CABDICASIIS SALEEBAAN CABDI","m":"252636271734","l":73.2},{"id":"STU1104","n":"UGBAAD CABDI MUUSE","m":"252636272283","l":93.4},{"id":"STU1106","n":"DEEQA AADAN ABOKOR XIRSI","m":"252636272416","l":77.3},{"id":"STU1107","n":"FARAX JAAMAC MAXAMED CALI","m":"252636272488","l":49.6},{"id":"STU1108","n":"QADAN SALEEBAAN MAXAMED","m":"252636272522","l":57.0},{"id":"STU1109","n":"LAYLA YUUSUF MAXAMED","m":"252636272793","l":55.7},{"id":"STU1110","n":"AASIYA YUUSUF AADAN CADIB","m":"252636272926","l":53.6},{"id":"STU1111","n":"IID CABDI CALI","m":"252636273295","l":32.0},{"id":"STU1112","n":"CABDIRISAAQ MAXAMED XIRSI","m":"252636273380","l":2.8},{"id":"STU1113","n":"NIMCO ABOKOR IBRAAHIM","m":"252636273462","l":40.7},{"id":"STU1114","n":"JAMAAL CABDI DAAHIR","m":"252636273907","l":14.7},{"id":"STU1115","n":"AAMINA KAAHIN SALEEBAAN","m":"252636273997","l":35.2},{"id":"STU1116","n":"MUWAAHIB IBRAAHIM MAXAMUUD MAXAMED","m":"252636281336","l":84.7},{"id":"STU1117","n":"CABDALE SICIID MAXAMED","m":"252636281775","l":19.7},{"id":"STU1118","n":"AXMED MAXAMED IBRAAHIN","m":"252636288130","l":71.9},{"id":"STU1119","n":"NASIIM CABDIQAADIR MUUSE","m":"252636288352","l":53.0},{"id":"STU1120","n":"FARXAAN MUSTAFE ISMAACIIL JAAMAC","m":"252636288384","l":2.8},{"id":"STU1121","n":"HUDA MAHDI ISMAACIIL SHUURIYE","m":"252636288409","l":37.8},{"id":"STU1122","n":"KHAALID MAXAMUUD MAXAMED AXMED","m":"252636288455","l":23.5},{"id":"STU1123","n":"MUSTAFE CABDI YUUSUF CABDI","m":"252636288474","l":52.5},{"id":"STU1124","n":"KAAFIYA CABDILAAHI JAAMAC","m":"252636288476","l":74.9},{"id":"STU1125","n":"KAWSAR MAXAMED AXMED CABDI","m":"252636288507","l":96.3},{"id":"STU1126","n":"CABDICASIIS MADAR MAXAMED","m":"252636288899","l":22.0},{"id":"STU1127","n":"SHAMSA CABDILAAHI MAXAMED","m":"252636288922","l":66.9},{"id":"STU1128","n":"SAMSAM MAXAMED YAASIN","m":"252636288976","l":44.2},{"id":"STU1129","n":"HAWEEYA CALI DHAMAC","m":"252636288977","l":11.6},{"id":"STU1130","n":"NIMCO KAYSE CALI WARSAME","m":"252636289198","l":48.6},{"id":"STU1131","n":"SIHAAM CABDIRAXMAAN MAXAMUUD CAWAALE","m":"252636289262","l":37.8},{"id":"STU1132","n":"MUNIIRA SAXARDIID MIRE","m":"252636289336","l":96.5},{"id":"STU1133","n":"NACIIMA CALI FAACUUL","m":"252636290058","l":62.1},{"id":"STU1134","n":"MAXAMED XASAN MAXAMUUD CISMAAN","m":"252636290059","l":14.7},{"id":"STU1135","n":"RAXMA SALEEBAAN XASAN","m":"252636290107","l":97.4},{"id":"STU1136","n":"HUDA MAXAMED ISMAACIIL XASAN","m":"252636290150","l":61.1},{"id":"STU1137","n":"KHADAR CABDIRAXMAAN MAXAMMUD CALI","m":"252636290863","l":35.2},{"id":"STU1138","n":"QADAN AXMED SALEEBAAN","m":"252636292761","l":87.3},{"id":"STU1139","n":"NAJAX KEYSE CABDI","m":"252636295208","l":90.5},{"id":"STU1140","n":"XAMSE AXMED MAXAMUUD","m":"252636297230","l":35.2},{"id":"STU1141","n":"SAFA CUMAR MAXAMED QAASALI","m":"252636309172","l":99.9},{"id":"STU1142","n":"HANI CABDIRISAAQ YUUSUF","m":"252636309190","l":76.9},{"id":"STU1143","n":"NAASIR MAXAMED AADAN GUULEED","m":"252636309401","l":59.1},{"id":"STU1144","n":"FAADUMO CABDILAAHI CISMAAN","m":"252636309602","l":45.5},{"id":"STU1145","n":"CABDIRAXMAAN MAXAMED CABDILAAHI","m":"252636309702","l":27.4},{"id":"STU1146","n":"MAXAMED AXMED CABDILAAHI SULUB","m":"252636309704","l":73.7},{"id":"STU1147","n":"FARXIYA AXMED MAXAMED","m":"252636309835","l":7.8},{"id":"STU1148","n":"RIYAAQ CABDIRAXMAAN DIIRYE","m":"252636310382","l":32.0},{"id":"STU1150","n":"ADNA CIISE DIIRIYE","m":"252636310507","l":75.1},{"id":"STU1151","n":"ASMA KEYSE YUUSUF","m":"252636310671","l":95.6},{"id":"STU1152","n":"CABDIRAXIIN MAHDI JAAMAC","m":"252636310714","l":40.7},{"id":"STU1153","n":"HOODO DEEQ AADAN","m":"252636311193","l":62.1},{"id":"STU1154","n":"XUDAYFE CALI SALEEBAN","m":"252636311232","l":79.3},{"id":"STU1155","n":"XAMDA JAMAAL MAXAMED","m":"252636311481","l":70.0},{"id":"STU1156","n":"ADNA DIIRIYE MAXAMED DUCAALE","m":"252636311618","l":86.5},{"id":"STU1157","n":"YAXYE CABDIRAXMAAN AXMED","m":"252636311833","l":27.4},{"id":"STU1158","n":"IKRAAN CABDIQAADIR FAARAX CISMAAN","m":"252636311834","l":30.0},{"id":"STU1159","n":"MUBAARIK BAASHE JAAMAC","m":"252636331193","l":7.8},{"id":"STU1160","n":"IFRAAX CABDINUUR CALI","m":"252636331247","l":14.7},{"id":"STU1161","n":"MUMTAAS CABDILAAHI SUGAAL SALEEBAAN","m":"252636342141","l":51.3},{"id":"STU1162","n":"NADA CALI MAXAMED XIRSI","m":"252636342173","l":96.4},{"id":"STU1163","n":"CABDIRAXMAAN NUUR CABDI","m":"252636342403","l":45.5},{"id":"STU1164","n":"ISRA CABDIRISAAQ CUMAR FAARAX","m":"252636342404","l":54.6},{"id":"STU1165","n":"ASMA CABDIRAXMAAN FAARAX XUSEEN","m":"252636342501","l":43.2},{"id":"STU1167","n":"AYAAN AXMED ROOBLE","m":"252636342893","l":84.0},{"id":"STU1168","n":"NIMCO MAXAMED AADAN","m":"252636343031","l":64.8},{"id":"STU1169","n":"MUNA YUUSUF MAXAMED","m":"252636343073","l":27.4},{"id":"STU1170","n":"CABDIRAXIIN CISMAAN AFGAAB","m":"252636343076","l":27.4},{"id":"STU1171","n":"NAJMA CALI MAXAMUUD","m":"252636343254","l":82.8},{"id":"STU1172","n":"MAXAMED CABDI AADAN AXMED","m":"252636343548","l":14.7},{"id":"STU1173","n":"FARAX BASHIIR XASAN XAMARI","m":"252636343598","l":19.7},{"id":"STU1174","n":"MUNA MAXAMED SALEELAAN ISMAACIIL","m":"252636343666","l":86.5},{"id":"STU1175","n":"NAJAX CABDIRAXMAN AADAN","m":"252636343922","l":86.1},{"id":"STU1176","n":"IKRAAN CABDIRAXMAAN MAXAMUUD","m":"252636344287","l":72.6},{"id":"STU1177","n":"AAMINA CABDINUUR JAAMAC","m":"252636344573","l":86.3},{"id":"STU1178","n":"RAXMA ISMAACIIL MAXAMED XIRSI","m":"252636344612","l":14.7},{"id":"STU1179","n":"KAWSAR CABDI BARRE","m":"252636351563","l":97.8},{"id":"STU1180","n":"DEEQA MAXAMED CALI","m":"252636366155","l":64.8},{"id":"STU1181","n":"XAFSA YUUSUF MAXAMUUD DIIRIYE","m":"252636367061","l":99.8},{"id":"STU1182","n":"CABDIKARIIN NUUR CALI","m":"252636367109","l":35.2},{"id":"STU1183","n":"SALMA KEYSE NUUR SAMATAR","m":"252636367297","l":2.8},{"id":"STU1184","n":"NIMCO AADAN MAXAMUUD DUCAALE","m":"252636367671","l":82.8},{"id":"STU1186","n":"MUSHTAAQ BASHIIR AXMED","m":"252636367987","l":82.6},{"id":"STU1188","n":"MUHIIM IBRAAHIM CABDIRAXMAAN SAXAR","m":"252636368554","l":74.0},{"id":"STU1189","n":"NIMCO AXMED YUUSUF SAHAL","m":"252636368613","l":62.4},{"id":"STU1190","n":"SAMIIRA FARXAAN IBRAAHIM","m":"252636368795","l":43.2},{"id":"STU1191","n":"ASMA CABDILAAHI FAARAX","m":"252636373153","l":74.9},{"id":"STU1192","n":"IFRAAX CISMAAN FAARAX","m":"252636377747","l":57.0},{"id":"STU1193","n":"AAMINA XASAN MAXAMUUD CALI","m":"252636377830","l":14.7},{"id":"STU1194","n":"CAASHA AXMED SHUKRI","m":"252636380558","l":93.8},{"id":"STU1195","n":"NIMCO FARXAAN SALEEBAAN ISMAACIIL","m":"252636380568","l":17.5},{"id":"STU1196","n":"MUBAARIG AXMED MUXUMED DUCAALE","m":"252636380772","l":57.8},{"id":"STU1197","n":"RAXMA CISMAAN CABDILAAHI HAYAAN","m":"252636381069","l":39.3},{"id":"STU1198","n":"SACAD MUUSE DUCAALE","m":"252636385896","l":27.4},{"id":"STU1199","n":"NAJAX CABDILADIIF JAAMAC","m":"252636399532","l":47.7},{"id":"STU1200","n":"BUSHRA SICIID CUMAR CABDILE","m":"252636403098","l":82.6},{"id":"STU1201","n":"JIMCAALE MUUSE MUXUMED","m":"252636412411","l":39.3},{"id":"STU1202","n":"MAXAMED AXMED YUUSUF","m":"252636418196","l":40.7},{"id":"STU1203","n":"SAKARIYE SALEEBAAN XAAJI YAASIIN CIISE","m":"252636418385","l":48.6},{"id":"STU1204","n":"YAXYE IBRAAHIM CALI JAAMAC","m":"252636418435","l":2.8},{"id":"STU1205","n":"ASMA MAXAMED AXMED AADAN","m":"252636420071","l":68.6},{"id":"STU1206","n":"CABDALE MAXAMED CISMAAN","m":"252636420737","l":14.7},{"id":"STU1207","n":"CABDIRAXMAAN CABDIKARIIN ABOKOR CUMAR","m":"252636425021","l":47.7},{"id":"STU1208","n":"HODAN AADAN XASAN GUULEED","m":"252636447593","l":59.1},{"id":"STU1209","n":"NACIIMA MAXAMUUD IBRAAHIM CALI","m":"252636447889","l":44.2},{"id":"STU1210","n":"SAGAL XASAN SAAHID AFGAAB","m":"252636448393","l":81.4},{"id":"STU1211","n":"MAXAMED DEEQ XASAN CAWIL","m":"252636448746","l":37.8},{"id":"STU1212","n":"XAFSA CABDILAAHI MAXAMUUD","m":"252636449316","l":19.7},{"id":"STU1213","n":"RAXMA IBRAAHIM FAARAX CIGAAL","m":"252636450457","l":27.4},{"id":"STU1214","n":"NASRIIN CABDI MAXAMUUD FURE","m":"252636451043","l":60.9},{"id":"STU1215","n":"KHADRA AXMED XAYD","m":"252636460816","l":93.8},{"id":"STU1216","n":"FADUMA ABDULLAHI YOUSUF NOUR","m":"252636469461","l":88.7},{"id":"STU1217","n":"CABDISAMAD CABDILAAHI MAXAMUUD","m":"252636476771","l":35.2},{"id":"STU1218","n":"FAYSA JAAMAC DHEEG AXMED","m":"252636481471","l":42.1},{"id":"STU1219","n":"AMAL CABDILAAHI YUUSUF","m":"252636481753","l":98.4},{"id":"STU1220","n":"AYAAN CABDILAAHI MAXAMUUD MIRE","m":"252636482984","l":88.6},{"id":"STU1221","n":"HODAN CABDIRAXMAAN MAXAMUUD QAALIB","m":"252636483595","l":37.8},{"id":"STU1222","n":"CBDIFATAAX MAXAMUUD AYAANLE CALI","m":"252636483720","l":7.8},{"id":"STU1223","n":"SACAD SALEEBAAN NUUR DIIRIYE","m":"252636483770","l":63.6},{"id":"STU1224","n":"DEEQA MAXAMUUD ISMAACIIL YUUSUF","m":"252636510323","l":72.5},{"id":"STU1225","n":"FOOSIYA CABDI DIIRIYE SICIID","m":"252636510811","l":74.3},{"id":"STU1226","n":"MAXAMED CABDIRASHIID CUMAR GEEDI","m":"252636511198","l":2.8},{"id":"STU1228","n":"SAYNAB YUUSUF CALI AXMED","m":"252636519977","l":70.4},{"id":"STU1229","n":"BUSHRA SALEEBAN XASAN MAXAMED","m":"252636524724","l":98.8},{"id":"STU1230","n":"FAADUMO CABDI KAAHIN DIIRIYE","m":"252636525070","l":27.4},{"id":"STU1232","n":"QADAN MAXAMED AXMED","m":"252636525779","l":7.8},{"id":"STU1233","n":"FARXAAN CALI MAXAMED","m":"252636526200","l":62.8},{"id":"STU1234","n":"NIMCO SALEEBAAN CAALIN XASAN S","m":"252636526570","l":91.9},{"id":"STU1236","n":"SALEEBAN CARAB MUUSE GOORI","m":"252636542112","l":86.7},{"id":"STU1237","n":"LAYLA MAXAMUUD CUMAR","m":"252636544064","l":89.8},{"id":"STU1238","n":"CARAFAAD CABDIKARIIN TIMIR","m":"252636545620","l":2.8},{"id":"STU1239","n":"MAXAMED CALI CABDILAAHI JAAMAC","m":"252636546395","l":32.0},{"id":"STU1240","n":"SAAMIYA CABDI SALEEBAN","m":"252636555010","l":83.4},{"id":"STU1241","n":"FAADUMO KHALIIF DUCAALE","m":"252636555623","l":83.2},{"id":"STU1242","n":"MUUNA MAXAMED CABDI","m":"252636567164","l":71.9},{"id":"STU1243","n":"CAWO KHADAR CALI","m":"252636568311","l":99.2},{"id":"STU1244","n":"MAXAMUUD AXMED MAXAMUD YAASIIN","m":"252636568507","l":64.8},{"id":"STU1245","n":"CABDILAAHI CALI CABDI","m":"252636568508","l":4.5},{"id":"STU1246","n":"UGBAAD AXMED SALEEBAAN","m":"252636569424","l":91.6},{"id":"STU1247","n":"AXMED CABDI CARIISH","m":"252636569611","l":22.0},{"id":"STU1248","n":"BARWAAQO CABDIRAXMAAN SICIID MUUSE","m":"252636569628","l":90.9},{"id":"STU1249","n":"XASAN MAXAMED CABDILAAHI AXMED","m":"252636570920","l":69.0},{"id":"STU1250","n":"AMAAL CABDI CARIISH XASAN","m":"252636571142","l":27.4},{"id":"STU1251","n":"NASRA DAAUUD OGLE","m":"252636573609","l":81.4},{"id":"STU1252","n":"NAJAX SICIID MAXAMED","m":"252636574341","l":77.5},{"id":"STU1253","n":"MUUSE YUUSUF CABDI CAWAD","m":"252636597354","l":0.6},{"id":"STU1254","n":"AAMIIN MAXAMUUD MAXAMED","m":"252636604124","l":56.3},{"id":"STU1255","n":"NUUX SICIID AXMED","m":"252636604577","l":17.5},{"id":"STU1257","n":"SAMIIRA XASAN CABDILAAHI JAAMAC","m":"252636618502","l":61.6},{"id":"STU1258","n":"UGBAAD CALI CABDI XIRSI","m":"252636618503","l":7.8},{"id":"STU1259","n":"CABDIRAXMAAN AXMED XUSEEN","m":"252636618596","l":47.7},{"id":"STU1260","n":"ASMA CUMAR CABDIRAXMAN MUUSE","m":"252636619636","l":32.0},{"id":"STU1261","n":"ANIITA CABDIRASHIID MAXAMED","m":"252636632665","l":56.3},{"id":"STU1262","n":"CABDIRAXMAAN FAARAX CIGE","m":"252636632692","l":47.7},{"id":"STU1263","n":"UBAX BAASHE CIGE DIIRIYE","m":"252636632932","l":81.4},{"id":"STU1264","n":"ISMAACIIL CABDILAAHI GUULEED NUUR","m":"252636633111","l":88.8},{"id":"STU1265","n":"HANAD AXMED JAAMAC FAARAX","m":"252636633129","l":91.6},{"id":"STU1266","n":"NICIIMA MAXAMED DIIRIYE CABDILAAHI","m":"252636633625","l":30.0},{"id":"STU1267","n":"NASHAAD CABDIRASHAIID XASAN SAMATAR","m":"252636633665","l":2.8},{"id":"STU1268","n":"BUSHAARO CALI AADAN","m":"252636633732","l":19.7},{"id":"STU1269","n":"BILAN YUUSUF JAAMAC","m":"252636633830","l":90.5},{"id":"STU1270","n":"CABDISALAAN AADAN ABOKOR QOORSHEEL","m":"252636633956","l":19.7},{"id":"STU1271","n":"CABDISAYID XASAN MAXAMUUD WARSAME","m":"252636634005","l":47.7},{"id":"STU1272","n":"HANI CABDILAAHI AADAN QURUX","m":"252636634122","l":56.3},{"id":"STU1273","n":"CABDISHAKUUR XAMSE MAXAMED CABDI","m":"252636634219","l":65.9},{"id":"STU1274","n":"MARWA XUSEEN MAXAMUUD XAAJI DUCAALE","m":"252636634258","l":40.7},{"id":"STU1275","n":"CABDIQAADIR JAAMAC DIIRIYE","m":"252636634470","l":55.1},{"id":"STU1276","n":"SAAMIYA SICIID CABDILAAHI","m":"252636634545","l":19.7},{"id":"STU1277","n":"KALTUUN MAXAMED AADAN","m":"252636634685","l":97.7},{"id":"STU1278","n":"AMAAL XASAN X CABDI ABOKOR","m":"252636634715","l":43.2},{"id":"STU1279","n":"YAASMIIN CABDILAAHI ISMAACIIL","m":"252636635038","l":75.1},{"id":"STU1280","n":"XAKIIMA KEYSE AXMED XIRSI","m":"252636635297","l":19.7},{"id":"STU1281","n":"CABAAS MAXAMED CABDILAAHI","m":"252636635413","l":40.7},{"id":"STU1282","n":"AADAN CABDI AADAN","m":"252636635522","l":7.8},{"id":"STU1283","n":"LUUL CABDINAASIR AWJAAMAC DIIRIYE","m":"252636658564","l":14.7},{"id":"STU1284","n":"SHAADIYA CUMAR CABDIRAXMAAN CILMI","m":"252636669797","l":82.3},{"id":"STU1285","n":"BADRA KAYSE MAXAMED CABDI","m":"252636671859","l":97.6},{"id":"STU1286","n":"CABDICASIIS MAXAMUUD RAABI MIRE","m":"252636672304","l":85.9},{"id":"STU1287","n":"CABDICASIIS CABDILAAHI CABDI IBRAAHIM","m":"252636672450","l":67.3},{"id":"STU1288","n":"SAFA XASAN JAAMAC","m":"252636673976","l":79.5},{"id":"STU1289","n":"RAMLA CABDILAAHI KAAHIN","m":"252636674336","l":73.0},{"id":"STU1290","n":"HAWEEYA AADAN GEELE ACLI","m":"252636674419","l":80.2},{"id":"STU1291","n":"FAADUMO MAXAMED COLAAD KOORE","m":"252636690676","l":55.7},{"id":"STU1292","n":"XAMDA SALEEBAAN MAXAMED JAAMAC","m":"252636694565","l":72.2},{"id":"STU1293","n":"ADNA AADAN XIRSI MAXAMMED","m":"252636694610","l":49.6},{"id":"STU1294","n":"NAJMA SIDIIQ SALEEBAN YUSUUF","m":"252636695560","l":14.7},{"id":"STU1296","n":"CAWO MAXAMED CALI","m":"252636695823","l":51.3},{"id":"STU1297","n":"XAMDA AXMED CABDILAAHI","m":"252636696500","l":61.6},{"id":"STU1298","n":"NAJMA MAXAMED CALI AADAN","m":"252636706652","l":85.8},{"id":"STU1299","n":"FARDUUS CABDIRAXMAAN MUUSE XIRSI","m":"252636711418","l":35.2},{"id":"STU1300","n":"SADO CUMAR MAXAMUUD DAAHIR","m":"252636712902","l":79.8},{"id":"STU1301","n":"SIDIIQ MAXAMED AXMED","m":"252636721176","l":14.7},{"id":"STU1302","n":"CUMAR CISMAAN CABDIKARIIN","m":"252636724463","l":40.7},{"id":"STU1303","n":"DEEQA AXMED JAAMAC DIIRIYE","m":"252636724930","l":64.8},{"id":"STU1304","n":"XAMDA CABDI MAXAMUUD MAAX","m":"252636725161","l":54.6},{"id":"STU1305","n":"HANA CABDILAAHI CALI XIRSI","m":"252636742930","l":91.3},{"id":"STU1306","n":"MUWAAHIB AFTAX MAXAMUUD CAWKE","m":"252636743414","l":90.0},{"id":"STU1307","n":"AMAL DAAHIR DIIRIYE AXMED","m":"252636754342","l":45.5},{"id":"STU1308","n":"BADRA AXMED XASAN CABDILAAHI","m":"252636754504","l":37.8},{"id":"STU1309","n":"CABDIJIBAAR BASHIIR XASAN","m":"252636754688","l":40.7},{"id":"STU1310","n":"UMALKHAYR CABDILAAHI CIISE","m":"252636755012","l":32.0},{"id":"STU1311","n":"SHAMSA XUSEEN CALI SAMATAR","m":"252636755121","l":64.2},{"id":"STU1312","n":"AYAAN MAXAMED ROOBLE AADAN","m":"252636755638","l":27.4},{"id":"STU1313","n":"LAYLA MAHDI DAAHIR MAXAMED","m":"252636756412","l":7.8},{"id":"STU1314","n":"CAWO AXMED SALEEBAAN XUSEEN","m":"252636760919","l":27.4},{"id":"STU1315","n":"NAASRIYA AADAN XOOSH","m":"252636781623","l":43.2},{"id":"STU1316","n":"SULEEKHA CABDI ODAY JAAMAC","m":"252636781644","l":61.6},{"id":"STU1317","n":"ISMAHAAN CABDIRASHIID XIRSI","m":"252636783735","l":87.9},{"id":"STU1318","n":"SUKHRA SICIID KAARIYE","m":"252636801305","l":64.8},{"id":"STU1319","n":"HOODO CABDALE AXMED DUCAALE","m":"252636801720","l":89.6},{"id":"STU1320","n":"CABDISAMED AXMED DUCAALE WARSAME","m":"252636802070","l":70.8},{"id":"STU1321","n":"XAFSA CABDI ASKAR","m":"252636802077","l":19.7},{"id":"STU1322","n":"QADAN AXMED MAYDHANE ARDAALE","m":"252636802252","l":73.7},{"id":"STU1323","n":"MUSHTAAQ SICIID CUMAR","m":"252636802993","l":19.7},{"id":"STU1324","n":"QADAN SOOFE BIIXI","m":"252636803452","l":86.8},{"id":"STU1325","n":"CABDIFATAAX MAXAMED NUUR","m":"252636803796","l":59.7},{"id":"STU1326","n":"XAFSA SICIID AXMED","m":"252636827134","l":74.9},{"id":"STU1327","n":"NAJAX IBRAAHIM CISMAAN","m":"252636827547","l":65.4},{"id":"STU1328","n":"CABDIRAXMAAN MAXAMED MAXAMUUD","m":"252636828065","l":7.8},{"id":"STU1329","n":"XAMDA AXMED MUUSE NUUX","m":"252636828786","l":89.0},{"id":"STU1330","n":"SUHAYB CABDI JAAMAC","m":"252636828794","l":43.2},{"id":"STU1331","n":"AXMED YUUSUF CABDILAAHI XIRSI","m":"252636829552","l":23.5},{"id":"STU1332","n":"SHAAFICI CABDI JAAMAC ISMAACIIL","m":"252636829668","l":33.7},{"id":"STU1333","n":"SAMSAM CAYDIID AADAN MALAW","m":"252636829709","l":91.6},{"id":"STU1334","n":"MARYAN MAXAMED AADAN SICIID","m":"252636860199","l":85.0},{"id":"STU1335","n":"KHADRA MAXAMED XUSEEN","m":"252636860985","l":73.4},{"id":"STU1336","n":"SAKIYA XASAN CISMAAN FAARAX","m":"252636861888","l":76.9},{"id":"STU1337","n":"HANI NUUX AADAN","m":"252636874028","l":63.6},{"id":"STU1339","n":"MARWA AADAN JAAMAC MAXAMED","m":"252636875692","l":87.8},{"id":"STU1340","n":"SHARMAARKE CABDI MAXAMED","m":"252636875900","l":14.7},{"id":"STU1341","n":"IKRAAN MUUSE XIRSI","m":"252636876222","l":96.6},{"id":"STU1342","n":"SAHRA AXMED CILMI JAAMAC","m":"252636876307","l":2.8},{"id":"STU1343","n":"SAAMIYA AXMED CILMI","m":"252636876949","l":78.9},{"id":"STU1344","n":"CABDALE CAWIL XASAN","m":"252636906057","l":42.1},{"id":"STU1345","n":"SAFA XASAN CABDILAAHI WARSAME","m":"252636909487","l":66.9},{"id":"STU1346","n":"ADNA BILE FAARAX","m":"252636909823","l":97.8},{"id":"STU1347","n":"KAAFIYA KHADAR AXMED SUUFE","m":"252636910184","l":96.9},{"id":"STU1348","n":"FAADUMO CABDI MAXAMUUD","m":"252636910443","l":78.7},{"id":"STU1349","n":"CUMAR AXMED CABDILAAHI","m":"252636910671","l":14.7},{"id":"STU1350","n":"MAXAMED MUUSE CUMAR IBRAAHIN","m":"252636934704","l":2.8},{"id":"STU1351","n":"XAMDI CABDI CABDILAAHI","m":"252636934856","l":43.2},{"id":"STU1352","n":"KHADIIJA MUUSE CABDIRAXMAAN MAXAMED","m":"252636934972","l":77.2},{"id":"STU1353","n":"XALIIMO MAXAMUUD CABDILAAHI CALI","m":"252636934986","l":79.1},{"id":"STU1354","n":"NAJMA GARBIYE MIRE NUUR","m":"252636935083","l":23.5},{"id":"STU1355","n":"HIBAAQ MUSTAFE SH MAXAMED","m":"252636935155","l":35.2},{"id":"STU1356","n":"MILGO XASAN CABDI","m":"252636935192","l":45.5},{"id":"STU1357","n":"AASIYA CABDI MUUSE MAXAMED","m":"252636935210","l":46.8},{"id":"STU1358","n":"ASMA CALI DUCAALE","m":"252636935478","l":44.2},{"id":"STU1359","n":"ASMA AXMED MUUSE","m":"252636935532","l":86.2},{"id":"STU1360","n":"CAWO JAAMAC CALI MAXAMED","m":"252636935617","l":7.8},{"id":"STU1361","n":"NAJAX SICIID KHADAR","m":"252636935634","l":70.2},{"id":"STU1362","n":"GUULEED CAWIL MAXAMED","m":"252636936383","l":49.6},{"id":"STU1363","n":"AASIYA SALEEBAAN MAXAMED JAAMAC","m":"252636936386","l":72.7},{"id":"STU1364","n":"SHUCAYB DAAHIR MAXAMUUD","m":"252636936388","l":59.7},{"id":"STU1365","n":"KHADAR CABDI IBRAAHIN ABOKOR","m":"252636936391","l":35.2},{"id":"STU1366","n":"KAWSAR YAASIIN FAARAX YUUSUF","m":"252636937070","l":95.2},{"id":"STU1367","n":"MAXAMED AXMED CISMAAN","m":"252636937097","l":7.8},{"id":"STU1368","n":"MUHIIM XIIS CABDILAAHI SAAHID","m":"252636937429","l":52.5},{"id":"STU1369","n":"BEDRA XAASHI SALEEBAAN","m":"252636937528","l":78.5},{"id":"STU1370","n":"KINSI NUUX IBRAAHIM","m":"252636949797","l":32.0},{"id":"STU1371","n":"KHAYR KHADAR JAAMAC SALEEBAN","m":"252636949834","l":52.0},{"id":"STU1372","n":"XAMSE MAXAMUUD YUUSUF","m":"252636950373","l":43.2},{"id":"STU1373","n":"HALIMA MOHAMED HUSSEIN","m":"252636950417","l":35.2},{"id":"STU1374","n":"CASIISA MUBARIK CABDI","m":"252636950778","l":87.3},{"id":"STU1375","n":"NAJAX AXMED CABDILAAHI","m":"252636950786","l":54.6},{"id":"STU1376","n":"FOOSIYA MAXAMED ISMAACIIL","m":"252636950866","l":32.0},{"id":"STU1377","n":"KAAFIYA CUMAR AADAN","m":"252636951018","l":97.2},{"id":"STU1378","n":"NAFISA AADAN CABDILAAHI","m":"252636951422","l":75.8},{"id":"STU1379","n":"NAJMA YUUSUF QAASIM","m":"252636951766","l":70.8},{"id":"STU1380","n":"CABDIRASHIID SALEBAAN MAXAMED","m":"252636951772","l":14.7},{"id":"STU1381","n":"CABDALE AADAN XAASHI","m":"252636952134","l":67.3},{"id":"STU1382","n":"CABDIRISAAQ YUUSUF AADAN JAAMC","m":"252636952366","l":76.2},{"id":"STU1383","n":"IXSAAN YASIIN MAXAMED SHIDE","m":"252636971057","l":19.7},{"id":"STU1384","n":"NAJAX AXMED CABDILAAHI XANDULE","m":"252636971303","l":92.9},{"id":"STU1385","n":"JUWEERIYA CALI DIIRIYE","m":"252636988927","l":19.7},{"id":"STU1386","n":"MARWA IBRAAHIN SALEEBAN XISRI","m":"252636989641","l":57.8},{"id":"STU1387","n":"ASMA SALEEBAAN JAAMAC","m":"252636989964","l":64.2},{"id":"STU1388","n":"SAKARIYE CALI CABDIRAXMAAN","m":"252636990261","l":7.8},{"id":"STU1389","n":"SUHAYB CABDIRISAAQ CAWIL YUUSUF","m":"252636990344","l":7.8},{"id":"STU1390","n":"NIMCO MURSAL XASAN CABDIRAXMAAN","m":"252636990528","l":95.5},{"id":"STU1391","n":"ASMA SICIID AXMED CAYNAASHE","m":"252636991152","l":76.9},{"id":"STU1393","n":"SHAADIYE SHIINE JIBRIIL","m":"252636991718","l":42.1},{"id":"STU1394","n":"ASMA CABDIRAXMAAN MAXAMUUD XIRSI","m":"252636991838","l":42.1},{"id":"STU1395","n":"YUUSUF CALI JAAMAC MUUSE","m":"252636992190","l":32.0},{"id":"STU1396","n":"RAXIIMA MAXAMED CABDI AXMED","m":"252636992299","l":95.1},{"id":"STU1397","n":"CAASHA MAXAMED CALI","m":"252636997767","l":91.7},{"id":"STU1400","n":"MUNIIRA MUSTAFE CISMAAN","m":"252637009715","l":91.5},{"id":"STU1401","n":"FAHIIMA XASAN AADAN","m":"252637010296","l":92.8},{"id":"STU1402","n":"SUHAYB AXMED AADAN ABOKOR","m":"252637010752","l":33.7},{"id":"STU1403","n":"SHAADIYA CALI AXMED","m":"252637010848","l":56.3},{"id":"STU1404","n":"FAYSA CISMAAN AXMED CABDILAAHI","m":"252637010917","l":72.5},{"id":"STU1405","n":"NIMCO CALI MAXAMED YUUSUF","m":"252637010947","l":77.8},{"id":"STU1406","n":"NIMCO AADAN DIIRIYE","m":"252637043526","l":37.8},{"id":"STU1407","n":"BUSHRA SALEEBAAN FAARAX XIRSI","m":"252637043645","l":71.6},{"id":"STU1408","n":"HODAN IID MAXAMUUD CALI","m":"252637043813","l":7.8},{"id":"STU1409","n":"FAADUMO XIRSI MAXAMED","m":"252637044087","l":57.0},{"id":"STU1410","n":"SAMIIRA XASAN MAXAMED ISMAACIIL","m":"252637044426","l":94.5},{"id":"STU1411","n":"ISRA KAYSE AXMED XIRSI","m":"252637044484","l":59.1},{"id":"STU1412","n":"NIMCO IBRAAHIN SALAAD","m":"252637044964","l":71.1},{"id":"STU1413","n":"JUWEERIYA MAXAMUUD CALI AXMED","m":"252637045394","l":63.6},{"id":"STU1414","n":"ILHAAN MAXAMED CABDILAAHI GOODIR","m":"252637068877","l":2.8},{"id":"STU1415","n":"BARWAAQO AADAN CISMAAN WARSAME","m":"252637069880","l":39.3},{"id":"STU1416","n":"NAJIIB SICIID AXMED FAARAX","m":"252637069986","l":7.8},{"id":"STU1417","n":"SAGAL AXMED YUUSUF","m":"252637081187","l":83.0},{"id":"STU1418","n":"SUHUUR MAXAMUUD AADAN ISMAACIIL","m":"252637082070","l":27.4},{"id":"STU1419","n":"CANAB CABDILAAHI CISMAAN AXMED","m":"252637082693","l":23.5},{"id":"STU1420","n":"KHADAR CAWIL CALI FAARAX","m":"252637083140","l":69.3},{"id":"STU1421","n":"SHAAFICI ISMAACIIL XASAN AXMED","m":"252637083724","l":11.6},{"id":"STU1422","n":"SUBEYDA CAWIL FAARAX","m":"252637083778","l":62.1},{"id":"STU1423","n":"AXMED CABDINAASIR YUUSUF CILMI","m":"252637083856","l":35.2},{"id":"STU1424","n":"FARXIYA CABDILLAAHI ISMAACIIL GEEDI","m":"252637084078","l":39.3},{"id":"STU1425","n":"CAWO MAXAMUUD SULAYMAAN QODAX","m":"252637098308","l":79.8},{"id":"STU1426","n":"AADAN CABDILAAHI NUUR","m":"252637101039","l":27.4},{"id":"STU1427","n":"SAKARIYE FAARAX CABDI JAAMAC","m":"252637103432","l":24.8},{"id":"STU1428","n":"FARDUUS MUUSE MAXAMED","m":"252637103448","l":96.1},{"id":"STU1429","n":"IFRAAX CABDILAAHI CALI","m":"252637103519","l":62.8},{"id":"STU1430","n":"SAMIIRA BILE AXMED DUCAALE","m":"252637104013","l":54.6},{"id":"STU1431","n":"ASMA CABDIRAXMAN CABDILAAHI GUULEED","m":"252637104413","l":42.1},{"id":"STU1432","n":"MUKHTAAR CABDI CABDILAHI SICIID","m":"252637104766","l":37.8},{"id":"STU1433","n":"NIMCO GARBIYE MIRE","m":"252637104783","l":19.7},{"id":"STU1434","n":"NIMCO XIIS JAAMAC","m":"252637117047","l":19.7},{"id":"STU1435","n":"DEEQA AADAN DIIRIYE","m":"252637118274","l":19.7},{"id":"STU1436","n":"SABIRIIN CARAB YUUSUF","m":"252637118396","l":19.7},{"id":"STU1437","n":"CABDISAMED MAXAMUUD MAXAMED","m":"252637118839","l":14.7},{"id":"STU1438","n":"KHAALID FOOSI CABDILAAHI","m":"252637129823","l":46.8},{"id":"STU1439","n":"BUSHRA KHADAR JAAMAC","m":"252637130191","l":98.6},{"id":"STU1440","n":"CALI DAADAX WALI","m":"252637131282","l":7.8},{"id":"STU1441","n":"FARDUUS MAXAMUUD IBRAAHIN","m":"252637131432","l":60.5},{"id":"STU1442","n":"MUNA CABDIRISAAQ MAXAMED CALI","m":"252637135763","l":81.2},{"id":"STU1443","n":"ISRA CABDI CALI CABDI","m":"252637140440","l":62.8},{"id":"STU1444","n":"LAYLA MAXAMUUD MAXAMED","m":"252637145000","l":63.2},{"id":"STU1445","n":"SAGAL XUSEEN JAAMAC","m":"252637145498","l":78.7},{"id":"STU1446","n":"HUDA MAXAMED YOONIS CALI","m":"252637145621","l":68.1},{"id":"STU1447","n":"SULEEKHA MAXAMED AXMED","m":"252637153934","l":86.6},{"id":"STU1448","n":"DEEQA CAALIN MAXAMUUD ABOKOR","m":"252637154534","l":30.0},{"id":"STU1450","n":"XAYAAD AXMED YUUSUF MAXAMED","m":"252637176121","l":32.0},{"id":"STU1451","n":"CABDIRAXMAAN IBRAAHIN DIIRIYE XASAN","m":"252637176169","l":19.7},{"id":"STU1452","n":"HIBAAQ SICIID MAXAMED","m":"252637176430","l":47.7},{"id":"STU1453","n":"MAXAMED CABDI JAAMAC TENEG","m":"252637176505","l":42.1},{"id":"STU1454","n":"SUBAYDA JAAMAC MAXAMUUD AXMED","m":"252637176779","l":19.7},{"id":"STU1455","n":"SAYNAB XIRSI XASAN","m":"252637176830","l":49.6},{"id":"STU1456","n":"HODAN CABDILAAHI MAXAMED","m":"252637205369","l":23.5},{"id":"STU1457","n":"WARDA MAXAMED MAHAD YAASIIN","m":"252637207530","l":76.4},{"id":"STU1458","n":"CABDIRAXMAAN XASAN XIRSI","m":"252637207636","l":23.5},{"id":"STU1459","n":"MAXAMED FARXAAN MAXAMED","m":"252637208106","l":27.4},{"id":"STU1461","n":"WARDA BASHIIR AXMED","m":"252637208208","l":81.7},{"id":"STU1462","n":"CABDILAAHI MUSTAFE CABDILAAHI","m":"252637208742","l":7.8},{"id":"STU1463","n":"CAWO CISMAAN CABDILAAHI MUUSE","m":"252637208965","l":32.0},{"id":"STU1464","n":"SAYNAB XASAN MIRE GUULEED","m":"252637209139","l":32.0},{"id":"STU1465","n":"CARFI AADAN XIRSI GUULEED","m":"252637209453","l":32.0},{"id":"STU1466","n":"ROODA AXMED CALI","m":"252637216229","l":78.2},{"id":"STU1467","n":"SAFWAAN MAXAMED AXMED CALI","m":"252637218850","l":70.0},{"id":"STU1468","n":"YAXYE JAAMAC DIIRIYE","m":"252637223037","l":23.5},{"id":"STU1469","n":"NAJAX MAXAMED AXMED","m":"252637223735","l":94.4},{"id":"STU1470","n":"MAXAMED CABDIQAADIR XUSEEN CABDI","m":"252637223815","l":30.0},{"id":"STU1471","n":"DEEQA AADAN YUUSUF IBRAAHIN","m":"252637224099","l":40.7},{"id":"STU1472","n":"SIHAAM IBRAAHIN XASAN CAWIL","m":"252637224341","l":96.5},{"id":"STU1473","n":"NIMCO AXMED BAASHE JAAMAC","m":"252637224632","l":69.5},{"id":"STU1474","n":"MARYAN ABOKOR MAXAMED YUUSUF","m":"252637224647","l":96.0},{"id":"STU1475","n":"XAMDA JAAMAC BILE GUUTAALE","m":"252637247087","l":4.5},{"id":"STU1476","n":"BARWAAQO MAHAD FAARAX","m":"252637247438","l":95.1},{"id":"STU1477","n":"BARWAAQO XASAN CILMI AXMED","m":"252637247583","l":93.9},{"id":"STU1478","n":"MUWAAHIB CABDIRAXMAAN JAAMAC MAXAMUUD","m":"252637247752","l":83.7},{"id":"STU1479","n":"SHUGRI SICIID CABDI AXMED","m":"252637247913","l":43.2},{"id":"STU1480","n":"NAADIYA SULAYMAAN MAXAMED XAASHI","m":"252637248227","l":51.3},{"id":"STU1481","n":"AXMED DIIRIYE GEELE DUCAALE","m":"252637248295","l":7.8},{"id":"STU1482","n":"AXMED KAMAL RIGAAX","m":"252637248308","l":0.6},{"id":"STU1483","n":"SAKERIYE CABDISAMED XUSEEN","m":"252637248615","l":67.3},{"id":"STU1484","n":"SHURAYB MAXAMED CALI ISMAACIIL","m":"252637248639","l":0.6},{"id":"STU1485","n":"ASMA MAXAMED CILMI NUUR","m":"252637265092","l":27.4},{"id":"STU1486","n":"SAMDA CALI AADAN WARSAME","m":"252637265125","l":44.2},{"id":"STU1487","n":"SHAADIYA NAASIR XASAN","m":"252637265653","l":55.1},{"id":"STU1488","n":"NADIIRA AXMED CALI XASAN","m":"252637265675","l":19.7},{"id":"STU1489","n":"XAFSA CISMAAN CABDIRAXMAAN JAAMAC","m":"252637265684","l":85.7},{"id":"STU1490","n":"KHAALID MAXAMUUD MAXAMED CABDI","m":"252637265891","l":7.8},{"id":"STU1491","n":"CABDIFATAAX AXMED CABDILAAHI XANDULE","m":"252637265932","l":80.9},{"id":"STU1492","n":"XAYAAD JAAMAC FAARAX CIGAAL","m":"252637266044","l":82.8},{"id":"STU1493","n":"SAAMIYA MAXAMED CABDI AXMED","m":"252637266164","l":77.8},{"id":"STU1494","n":"CABDIXAKIIM XIRSI BILE RAAGE","m":"252637266199","l":2.8},{"id":"STU1495","n":"XAMDA CUMAR CABDILAAHI IBRAAHIN","m":"252637266246","l":23.5},{"id":"STU1496","n":"FARAX FAYSAL XIRSI CABDILAAHI","m":"252637266267","l":97.7},{"id":"STU1497","n":"RAMLA CABDIRAXMAAN XASAN NUUR","m":"252637266641","l":27.4},{"id":"STU1498","n":"MAXAMED YUUSUF MAXAMUUD DIIRIYE","m":"252637266986","l":32.0},{"id":"STU1499","n":"SHAADIYA CUMAR XAASHI SAALAX","m":"252637273548","l":83.9},{"id":"STU1500","n":"QADAN MAXAMUUD XASAN XIRSI","m":"252637279561","l":37.8},{"id":"STU1501","n":"MUMTAAS YUUSUF CABDIRAXMAAN JAAMAC","m":"252637280391","l":98.1},{"id":"STU1502","n":"SADAAM AXMED MAXAMED XUSEEN","m":"252637280712","l":0.6},{"id":"STU1503","n":"FIHIIMA CALI MAXAMED CABDI","m":"252637281120","l":11.6},{"id":"STU1504","n":"NUURADIIN JAAMAC MAXAMED CALI","m":"252637281231","l":11.6},{"id":"STU1505","n":"HODAN CALI XUSEEN LIIBAAN","m":"252637281492","l":81.0},{"id":"STU1506","n":"AAMINA MAXAMED CABDILAAHI FAARAX","m":"252637292982","l":60.5},{"id":"STU1507","n":"SULDAAN ISMAACIIL AXMED NAALEEYE","m":"252637298624","l":77.8},{"id":"STU1508","n":"YASIIRA MAXAMUUD MAXAMED GEELE","m":"252637298657","l":78.9},{"id":"STU1509","n":"BARWAAQO CABDIRAXMAAN XARIIR MAXAMED","m":"252637298666","l":35.2},{"id":"STU1510","n":"FAADUMO AXMED MAXAMED DUCAALE","m":"252637298727","l":32.0},{"id":"STU1511","n":"AMIIRA MAXAMUUD CALI XIRSI","m":"252637298886","l":94.7},{"id":"STU1512","n":"HANI FUAAD AADAN DIIRIYE","m":"252637299266","l":92.4},{"id":"STU1513","n":"NAJMA MAXAMED JAAMAC CABDILAAHI","m":"252637302646","l":99.9},{"id":"STU1514","n":"UBAX ISMAACIIL CAWIL XUSEEN","m":"252637302861","l":74.0},{"id":"STU1515","n":"NUUR CABDIRASHIID SH MAXAMED","m":"252637303053","l":36.6},{"id":"STU1516","n":"SIDIIQ CALI YASIIIN AXMED","m":"252637303090","l":58.4},{"id":"STU1517","n":"SIHAAM CUMAR XASAN","m":"252637309726","l":76.2},{"id":"STU1518","n":"RAMLA MAXAMED AXMED","m":"252637309778","l":84.5},{"id":"STU1519","n":"FAADUMO AADAN ABEES GIIRE","m":"252637318880","l":14.7},{"id":"STU1520","n":"YAASIIN MUSTAFE AXMED MAXAMUUD","m":"252637319915","l":30.0},{"id":"STU1521","n":"RAAQIYA CABDILAAHI CALI IBRAAHIN","m":"252637319934","l":43.2},{"id":"STU1522","n":"SALMA CABDIMAJIID XUSEEN HURRE","m":"252637341603","l":92.7},{"id":"STU1523","n":"MUNIIRA AXMED AADAN X CUMAR","m":"252637341646","l":72.5},{"id":"STU1524","n":"CABDIRISAAQ MAXAMED JAAMAC AADAN","m":"252637341990","l":2.8},{"id":"STU1525","n":"MUWAAHIB XIIS CABDILAAHI SAAHID","m":"252637342019","l":7.8},{"id":"STU1526","n":"CABDIWAAXID XUSEEN CAWIL AADAN","m":"252637342397","l":32.0},{"id":"STU1527","n":"MARDIYA AADAN CAYDIID CABDI","m":"252637356359","l":27.4},{"id":"STU1528","n":"BARWAAQO CALI XUSEEN DIIRIYE","m":"252637357232","l":2.8},{"id":"STU1529","n":"SALMA ISMAACIIL DIIRIYE JAAMAC","m":"252637374735","l":19.7},{"id":"STU1530","n":"NAJAX YAASIIN CISMAAN AXMED","m":"252637374738","l":88.1},{"id":"STU1531","n":"SAAMIYA ABOKOR XASAN MAXAMED","m":"252637375285","l":60.5},{"id":"STU1532","n":"AYAAN BILE CAWIL YUUSUF","m":"252637375500","l":65.9},{"id":"STU1533","n":"NAJAX CUMAR AADAN DAAHIR","m":"252637397837","l":48.6},{"id":"STU1534","n":"NASRA MAXAMUUD AADAN CABDI","m":"252637397847","l":32.0},{"id":"STU1535","n":"SUHAYB NUUR MAXAMUUD","m":"252637398032","l":7.8},{"id":"STU1536","n":"UGBAAD AXMED CALI MAXAMUUD","m":"252637399486","l":37.8},{"id":"STU1537","n":"HODAN AXMED CALI MAXAMUUD","m":"252637399487","l":7.8},{"id":"STU1538","n":"NASIIM MAXAMED DAAHIR","m":"252637407698","l":52.5},{"id":"STU1539","n":"CABDIRASHIID SICIID ISMAACIIL YUSUUF","m":"252637409784","l":14.7},{"id":"STU1540","n":"HODAN CISMAAN JAAMAC SAALAX","m":"252637423159","l":52.5},{"id":"STU1541","n":"CAASHA CABDIRAXMAAN MAXAMED AADAN","m":"252637424136","l":14.7},{"id":"STU1542","n":"NAJMA CABDILAAHI CAALIN XASAN","m":"252637424381","l":7.8},{"id":"STU1543","n":"MUKHTAAR CISMAAN AADAN CILMI","m":"252637442629","l":74.6},{"id":"STU1544","n":"SAGAL FARXAAN AXMED SALEEBAAN","m":"252637443633","l":60.5},{"id":"STU1545","n":"FARDUUS MAXAMED MAXAMUUD CABDILAAHI","m":"252637451875","l":85.6},{"id":"STU1546","n":"FAADUMO MAXAMUUD MAXAMED WARSAME","m":"252637452163","l":14.7},{"id":"STU1547","n":"MUUNA YAASIIN SALEEBAAN AADAN","m":"252637452894","l":90.2},{"id":"STU1548","n":"MISKI CABDIRIXIIN SALEEBAAN CAWIL","m":"252637453053","l":49.6},{"id":"STU1549","n":"FARXA XASAN FAARAX CALI","m":"252637463715","l":49.6},{"id":"STU1550","n":"SAHRA XASAN FAARAX MAXAMUUD","m":"252637464373","l":19.7},{"id":"STU1551","n":"NAJMA CIISE CABDI XAYD","m":"252637464655","l":27.4},{"id":"STU1552","n":"CABDIRAXMAAN HAYBE ABOKOR CUMAR","m":"252637464772","l":84.4},{"id":"STU1553","n":"RAXMA ADAN MUUSE DIIRIYE","m":"252637464781","l":91.2},{"id":"STU1554","n":"NASIIB MUBAARIG AXMED XASAN","m":"252637465095","l":87.7},{"id":"STU1555","n":"NUURA FAARAX CALI MAXAMED","m":"252637502261","l":84.9},{"id":"STU1556","n":"MUMTAAS SALEEBAAN CISMAAN FAARAX","m":"252637502638","l":87.5},{"id":"STU1557","n":"FARAX MAXAMED MUUSE MAXAMED","m":"252637502682","l":56.3},{"id":"STU1559","n":"MARWA SALEEBAAN XIRSI CAAWALE","m":"252637503207","l":2.8},{"id":"STU1560","n":"AMIIRA AADAN SALEEBAAN DIIRIYE","m":"252637503217","l":93.1},{"id":"STU1561","n":"RAYAAN CUMAR YUUSUF CAYUUN","m":"252637504097","l":93.2},{"id":"STU1562","n":"MAXAMED SICIID AXMED CAYNAASHE","m":"252637523552","l":50.6},{"id":"STU1563","n":"SALMA AXMED MAXAMED CABDI","m":"252637524409","l":77.5},{"id":"STU1564","n":"ROOBLE CABDI MAXAMED","m":"252637524651","l":0.6},{"id":"STU1565","n":"NAJMA CISMAAN MAXAMED AADAN","m":"252637524656","l":78.0},{"id":"STU1566","n":"FARXIYA SAYID MAXAMUUD ISMAACIL NUUR","m":"252637524752","l":79.1},{"id":"STU1567","n":"YAASMIIN CABDIKARIIN JAAMAC MIRE","m":"252637524782","l":47.7},{"id":"STU1568","n":"CADNAAN MAXAMUUD SALEEBAAN CAWED","m":"252637524844","l":7.8},{"id":"STU1569","n":"HUDA MAXAMED CILMI NUUR","m":"252637524851","l":68.6},{"id":"STU1570","n":"SUBAYDA CABDIRASHIID BARE","m":"252637537235","l":43.2},{"id":"STU1571","n":"XAMDA CABDILAAHI DAAUUD GUULEED","m":"252637537730","l":32.0},{"id":"STU1572","n":"MUWAAHIB CABDIRASHIID MUUSE NUUR","m":"252637537953","l":59.1},{"id":"STU1573","n":"NADIIRA XASAN CABDILAAHI","m":"252637538522","l":81.6},{"id":"STU1574","n":"NAJMA XUSEEN KAAHIN XAYD","m":"252637552248","l":88.1},{"id":"STU1575","n":"FAADUMO SAALAX MIRE FAARAX","m":"252637555813","l":55.7},{"id":"STU1576","n":"ASMA AXMED MAXAMED DAAHIR","m":"252637556462","l":98.7},{"id":"STU1577","n":"NIMCO CALI MAXAMED SAHAL","m":"252637556488","l":80.2},{"id":"STU1578","n":"AYAAN KAYSE AADAN","m":"252637556633","l":97.9},{"id":"STU1579","n":"NASHAAD MAXAMUUD IBRAAHIN JAAMAC","m":"252637557390","l":57.0},{"id":"STU1580","n":"CUMAR ISMAACIIL CALI MAXAMED","m":"252637557428","l":64.8},{"id":"STU1581","n":"NAJAX AADAN CAWAD HURUUSE","m":"252637567377","l":80.2},{"id":"STU1582","n":"SALMA CABDINASIR CAWIL JAAMAC","m":"252637569857","l":89.4},{"id":"STU1583","n":"SALAAXUDIIN AXMED CABDILAAHI YUUSUF","m":"252637569933","l":43.2},{"id":"STU1584","n":"SAAMIYA CUMAR NUUR JAAMAC","m":"252637570173","l":79.8},{"id":"STU1585","n":"XANAAN WELI CALI CABDI","m":"252637570216","l":52.5},{"id":"STU1586","n":"FAYSA CABDI FAARAX XIRSI","m":"252637570253","l":56.3},{"id":"STU1587","n":"FARYAAD MAXAMED ISMAACIIL","m":"252637570385","l":7.8},{"id":"STU1588","n":"XAMSE FAYSAL MAXAMED BURAALE","m":"252637570786","l":55.1},{"id":"STU1589","n":"AYAAN CABDILAAHI CABDI MAXAMED","m":"252637571013","l":99.0},{"id":"STU1591","n":"ROODA AXMED CAWED XANDULE","m":"252637595419","l":89.1},{"id":"STU1592","n":"MARWA AXMED MAXAMED CABDILAAHI","m":"252637595569","l":32.0},{"id":"STU1593","n":"GUULEED MAXAMUUD CABDILAAHI IBRAAHIN","m":"252637603572","l":7.8},{"id":"STU1594","n":"XAMSE MAXAMUUD DIIRIYE YUUSUF","m":"252637604382","l":65.9},{"id":"STU1595","n":"XAMSE MAXAMED CUMAR GUULEED","m":"252637604742","l":22.0},{"id":"STU1596","n":"NAJAX CABDIRAXMAAN XUSEEN MAXAMED","m":"252637624739","l":47.7},{"id":"STU1597","n":"SACAD CABDIRAXMAAN XASAN NUUR","m":"252637624768","l":7.8},{"id":"STU1598","n":"NAJMA MAXAMED JAAMAC BARRE","m":"252637626471","l":94.4},{"id":"STU1599","n":"FAYSA AXMED JAAMAC DUCAALE","m":"252637643101","l":73.2},{"id":"STU1600","n":"UMULKHAYR XASAN CALI ABOKOR","m":"252637656491","l":35.2},{"id":"STU1601","n":"AAMIN IBRAAHIM AXMED YAASIN","m":"252637656545","l":7.8},{"id":"STU1602","n":"ISRA AXMED MUUSE ISMACIL","m":"252637674114","l":35.2},{"id":"STU1603","n":"AADAN CABDILAAHI MAXAMED AADAN","m":"252637674144","l":78.5},{"id":"STU1604","n":"MUWAAHIB XUSEEN MAXAMUUD FAARAX","m":"252637674170","l":45.5},{"id":"STU1605","n":"SHAADIYA MAXAMUUD AYAANLE CALI","m":"252637674241","l":66.5},{"id":"STU1606","n":"MUUNA MAHDI SALEEBAAN MAXAMED","m":"252637674246","l":89.0},{"id":"STU1607","n":"NACIIMA XUSEEN IBRAAHIM JAAMAC","m":"252637674372","l":53.6},{"id":"STU1608","n":"XAMDA ISMAACIIL AXMED XASAN","m":"252637674583","l":87.2},{"id":"STU1609","n":"NASRA CIISE CABDI XAYD","m":"252637675005","l":79.5},{"id":"STU1610","n":"NAJMA MAXAMED CABDILAAHI GUULEED","m":"252637675406","l":94.4},{"id":"STU1611","n":"NAJMA MAHDI JAAMAC CUMAR","m":"252637675460","l":65.4},{"id":"STU1612","n":"XAMDA AADAN AXMED DUCAALE","m":"252637675837","l":57.0},{"id":"STU1613","n":"MUSTAFE CABDILAAHI CABDIQAADIR","m":"252637681723","l":53.6},{"id":"STU1614","n":"IKRAAN FAARAX MAXAMED MUUSE","m":"252637694044","l":27.4},{"id":"STU1615","n":"MAXAMED AADAN MAXAMED DALMAR","m":"252637694507","l":40.7},{"id":"STU1616","n":"HIBO MAXAMED CILMI CABDALE","m":"252637695492","l":71.4},{"id":"STU1617","n":"ASMA CISMAAN DAROOR XASAN","m":"252637695777","l":83.0},{"id":"STU1618","n":"BARWAAQO CABDI BARE","m":"252637698839","l":19.7},{"id":"STU1619","n":"HODAN MAXAMED HIRAD","m":"252637699214","l":7.8},{"id":"STU1620","n":"FARDUUS AADAN DUBAD ROOBLE","m":"252637713944","l":7.8},{"id":"STU1621","n":"IQRA BASHIIR CARAB WACAYS","m":"252637714554","l":27.4},{"id":"STU1622","n":"ASMA CALI WAWIL","m":"252637714799","l":84.3},{"id":"STU1623","n":"HOODO XASAN AXMED CALI","m":"252637715479","l":67.3},{"id":"STU1624","n":"MUBAARIG MAXAMUUD IBRAAHIN DUCAALE","m":"252637733072","l":27.4},{"id":"STU1625","n":"ASMA CABDIRAXMAAN WARSAME","m":"252637733413","l":74.6},{"id":"STU1626","n":"SUHUUR CALI JAAMAC CAWED","m":"252637733515","l":86.3},{"id":"STU1627","n":"SUHUUR SICIID MAXAMED FAARAX","m":"252637734513","l":50.6},{"id":"STU1628","n":"CABDIRAXMAAN MAXAMUUD CAYDIID NUUR","m":"252637734901","l":7.8},{"id":"STU1629","n":"SUMAYA SALEEBAAN SICIID DIIRIYE","m":"252637751964","l":68.1},{"id":"STU1630","n":"DEEQA CIISE CABDIQAADIR CABDIRAXMAAN","m":"252637752451","l":97.1},{"id":"STU1631","n":"DEEQ FAARAX BARRE","m":"252637768825","l":22.0},{"id":"STU1632","n":"MAXAMED CABDINAASIR CISMAAN ISMAACIIL","m":"252637769578","l":50.6},{"id":"STU1633","n":"XAMDA MAXAMED XUSEEN","m":"252637770233","l":73.7},{"id":"STU1634","n":"AYAAN FAYSAL YUUSUF","m":"252637770439","l":46.8},{"id":"STU1635","n":"AAMIIN CABDIRISAAQ ISMAACIIL XASAN","m":"252637787158","l":76.9},{"id":"STU1636","n":"MUUNA CAWED CABDI MAXAMED","m":"252637787291","l":99.1},{"id":"STU1637","n":"MUKHTAAR CABDI MAXAMED SAMAKAAB","m":"252637787458","l":66.9},{"id":"STU1638","n":"FARAX AXMED AADAN MAXAMED","m":"252637787784","l":45.5},{"id":"STU1639","n":"HINDA KHALIIL MAXAMED YUUSUF","m":"252637788219","l":93.5},{"id":"STU1640","n":"ASMA MAXAMED AXMED YAASIIN","m":"252637788302","l":2.8},{"id":"STU1641","n":"HANI AXMED XASAN MAXAMUUD","m":"252637800131","l":14.7},{"id":"STU1642","n":"AASIYA CABDILAAHI AXMED CAWAD","m":"252637800498","l":73.0},{"id":"STU1643","n":"MUXSIN IBRAAHIN SULUB MAXAMUUD","m":"252637800998","l":40.7},{"id":"STU1644","n":"SADAAM CABDIRAXMAAN CALI XASAN","m":"252637801040","l":23.5},{"id":"STU1645","n":"NIMCO MUSTAFE WELI MAAHIR","m":"252637801662","l":14.7},{"id":"STU1646","n":"SHAADIYA CABDI AXMED","m":"252637802035","l":43.2},{"id":"STU1647","n":"HINDA XIIS CALI ABYAN","m":"252637811674","l":92.2},{"id":"STU1648","n":"NASRA MAXAMED AADAN CADIB","m":"252637813349","l":68.1},{"id":"STU1649","n":"RAXMA AXMED ABYAN XAYD","m":"252637813939","l":57.0},{"id":"STU1650","n":"SUNDUS AADAN MAXAMED CABDI","m":"252637814781","l":40.7},{"id":"STU1651","n":"SHAAFICI CABDI MAXAMED CUMAR","m":"252637814817","l":17.5},{"id":"STU1652","n":"XASAN JAAMAC YAASIIN CISMAAN","m":"252637827766","l":57.8},{"id":"STU1653","n":"AMAAL MAXAMED JAAMAC MAXAMED","m":"252637840189","l":81.7},{"id":"STU1654","n":"CABDICASIIS XASAN MAXAMED SHIRE","m":"252637840473","l":69.7},{"id":"STU1655","n":"CABDIRAXMAAN MAXAMED XUSEEN AXMED","m":"252637840963","l":19.7},{"id":"STU1656","n":"CABDIRAXMAAN AXMED MAXAMED AADAN","m":"252637841111","l":7.8},{"id":"STU1657","n":"ANIISA AYAANLE XIRSI YUUSUF","m":"252637841473","l":73.7},{"id":"STU1658","n":"NIMCO CABDIRAXMAAN AXMED DUCAALE","m":"252637841577","l":83.2},{"id":"STU1659","n":"HIBO MAXAMUUD CABDI XASAN","m":"252637841932","l":84.8},{"id":"STU1660","n":"SAHRA MAXAMED CAWED","m":"252637843363","l":45.5},{"id":"STU1661","n":"HUDA AXMED CALI CILMI","m":"252637862321","l":73.0},{"id":"STU1662","n":"NASRA BILE AXMED DUCAALE","m":"252637862961","l":74.3},{"id":"STU1663","n":"SAHRA SICIID SAALAX CALI","m":"252637875644","l":63.6},{"id":"STU1664","n":"NUURA MAXAMED CABDI JAAMAC","m":"252637875655","l":22.0},{"id":"STU1665","n":"KIIN CABDI CALI","m":"252637876434","l":30.0},{"id":"STU1666","n":"AXMED IBRAAHIN YUUSUF CABDI","m":"252637876785","l":11.6},{"id":"STU1667","n":"CABDISHAKUUR AADAN MAXAMUUD CAWAALE","m":"252637888208","l":47.7},{"id":"STU1668","n":"SUKHRA RASHIID CABDIRAXMAAN","m":"252637888319","l":40.7},{"id":"STU1669","n":"FAADUMO XUSEEN MAXAMED CABDALLE","m":"252637888463","l":88.0},{"id":"STU1670","n":"MAXAMED JAAMAC CALI","m":"252637888600","l":7.8},{"id":"STU1671","n":"MARWO SALEEBAAN CAWIL CAWAD","m":"252637889561","l":2.8},{"id":"STU1672","n":"ASMA DEEQ XASAN CAWIL","m":"252637889911","l":82.6},{"id":"STU1673","n":"SHAADIYA DIIRIYE SUGAAL ROOBLE","m":"252637907403","l":27.4},{"id":"STU1674","n":"SHAAFICI YUUSUF ISAXAAQ MAXAMUUD","m":"252637914055","l":42.1},{"id":"STU1675","n":"CABDICASIIS SALEEBAAN CALI AXMED","m":"252637914189","l":35.2},{"id":"STU1676","n":"FOOSIYA SALEEBAAN MAXAMUUD","m":"252637914242","l":82.3},{"id":"STU1677","n":"MARYAN IBRAAHIN SUUDI MAXAMED","m":"252637915109","l":57.8},{"id":"STU1678","n":"CABDIFATAAX SICIID CIISE AADAN","m":"252637929204","l":47.7},{"id":"STU1679","n":"IFRAAX MAXAMUUD JAAMAC CALI","m":"252637929298","l":30.0},{"id":"STU1680","n":"CAASHA MAXAMED ISMAACIIL XAYD","m":"252637929486","l":2.8},{"id":"STU1681","n":"KHADRA AADAN MAXAMED","m":"252637954968","l":59.7},{"id":"STU1682","n":"SABAAX YAASIIN SAALAX FAARAX","m":"252637955349","l":33.7},{"id":"STU1683","n":"MUUNA NIMCAAN CABDI AXMED","m":"252637955826","l":90.2},{"id":"STU1684","n":"FARDUUS YUUSUF AXMED MAXAMED","m":"252637956259","l":7.8},{"id":"STU1685","n":"MADAR AXMED SALEEBAAN","m":"252637961415","l":7.8},{"id":"STU1686","n":"NASHAAD CALI SALEEBAN FAARAX","m":"252637976837","l":45.5},{"id":"STU1687","n":"FOOSIYA CAALIN MAXAMUUD XIRSI","m":"252637977099","l":14.7},{"id":"STU1688","n":"NIMCO MAHDI SALEEBAAN MAXAMED","m":"252637977156","l":35.2},{"id":"STU1689","n":"NAJMA MAXAMED JAAMAC MAXAMED","m":"252637977910","l":67.6},{"id":"STU1690","n":"SAKARIYE CISMAAN CALI AXMED","m":"252637996562","l":7.8},{"id":"STU1691","n":"MARYAMA MAXAMED JAAMAC DIIRIYE","m":"252637996838","l":61.6},{"id":"STU1692","n":"HODAN AADAN MAXAMED DALMAR","m":"252637996935","l":30.0},{"id":"STU1693","n":"NUURA MUSTAFE CABDI","m":"252638005475","l":74.3},{"id":"STU1694","n":"JAAMAC CABDI MAXAMED CUMAR","m":"252638005620","l":2.8},{"id":"STU1695","n":"BADRA MAXAMED CALI XASAN","m":"252638005861","l":96.4},{"id":"STU1696","n":"ROODA ABOKOR MAXAMED YUUSUF","m":"252638007003","l":45.5},{"id":"STU1697","n":"FARAX FAYSAL AYAX WARSAME","m":"252638007016","l":7.8},{"id":"STU1698","n":"NIMCO MAXAMUUD AXMED MAXAMED","m":"252638016645","l":62.4},{"id":"STU1699","n":"KAWSAR FARXAAN CISMAAN","m":"252638016928","l":68.1},{"id":"STU1700","n":"CABDIWAAXID MAXAMED JAAMAC DIIRIYE","m":"252638019404","l":24.8},{"id":"STU1702","n":"XAFSA XASAN MAXAMUUD CISMAAN","m":"252638021173","l":40.7},{"id":"STU1703","n":"CABDIRAXMAAN MUUSE MAXAMED CAWAD","m":"252638021502","l":45.5},{"id":"STU1704","n":"NAJMA CAWIL AADAN COLUJOOG","m":"252638048046","l":64.2},{"id":"STU1705","n":"HODAN MAXAMED MUUSE CALI","m":"252638063296","l":98.8},{"id":"STU1706","n":"ADNA AXMED CISMAAN","m":"252638063303","l":23.5},{"id":"STU1707","n":"AXMED MAXAMED SALEEBAAN ISMAACIIL","m":"252638063713","l":11.6},{"id":"STU1708","n":"RAYAAN SICIID XASAN MUUSE","m":"252638064248","l":79.8},{"id":"STU1709","n":"LUUL ISMAACIIL MAXAMED HAARUN","m":"252638064713","l":62.1},{"id":"STU1711","n":"YUSRA CABDILAAHI XASAN DUCAALE","m":"252638092604","l":98.7},{"id":"STU1712","n":"XAFSA MAXAMED AXMED","m":"252638092902","l":94.0},{"id":"STU1713","n":"NASRA C/RAXMAAN GUULEED COLOW","m":"252638117178","l":0.6},{"id":"STU1714","n":"IBTISAAM MUKHTAAR CISMAAN CAWD","m":"252638130295","l":67.9},{"id":"STU1715","n":"JIMCAALE AXMED MAXAMED DAAHIR","m":"252638130759","l":49.6},{"id":"STU1716","n":"SAMIIRA AYAANLE CALI KHAYRE","m":"252638130792","l":86.1},{"id":"STU1717","n":"ISTAAHIL AADAN MAXAMUUD AXMED","m":"252638131008","l":14.7},{"id":"STU1718","n":"MAXAMED CABDI XIRSI CUMAR","m":"252638131269","l":63.6},{"id":"STU1719","n":"NADIIRA CABDILAAHI DUBAD","m":"252638131529","l":7.8},{"id":"STU1720","n":"MAXAMED JAAMAC MUUSE","m":"252638137326","l":55.7},{"id":"STU1721","n":"MAXAMED KOOSAAR AXMED XASAN","m":"252638174131","l":14.7},{"id":"STU1722","n":"NUURA AXMED CAWED XANDULE","m":"252638175172","l":71.1},{"id":"STU1723","n":"MUNA CABDIRASHIID AADAN AXMED","m":"252638175431","l":51.3},{"id":"STU1724","n":"FARXIYA MAXAMED MAXAMUUD YUUSUF","m":"252638175798","l":88.5},{"id":"STU1725","n":"CAASHA MAXAMED CALI JAAMAC","m":"252638184670","l":54.6},{"id":"STU1727","n":"SABAAX CABDIRAXMAAN MAXAMED AADAN","m":"252638184949","l":89.9},{"id":"STU1728","n":"ISHWAAQ CABDI DIIRIYE","m":"252638185152","l":90.4},{"id":"STU1729","n":"MUBAARIK SULDAAN YUUSUF CABDI","m":"252638185171","l":19.7},{"id":"STU1730","n":"SABRIINA MAXAMED JAAMAC MAXAMED","m":"252638185746","l":27.4},{"id":"STU1731","n":"WARDA MAXAMUUD CALI JAAMAC","m":"252638191048","l":17.5},{"id":"STU1732","n":"DEEQA MAXAMED CABDILAAHI XASAN","m":"252638201735","l":62.1},{"id":"STU1733","n":"BEDRA XASAN SICIID JAAMAC","m":"252638201872","l":99.6},{"id":"STU1734","n":"HUDA CUMAR MAXAMED SICIID","m":"252638222887","l":89.5},{"id":"STU1735","n":"SAGAL MAXAMED XASAN","m":"252638224334","l":74.3},{"id":"STU1736","n":"CABDIXAAFID AXMED CABDILAAHI ISMAACIIL","m":"252638245738","l":7.8},{"id":"STU1737","n":"SACAD MAXAMED JAAMAC","m":"252638246359","l":0.6},{"id":"STU1738","n":"NASRA CABDIRISAAQ FAARAX DHUXUL","m":"252638258228","l":72.5},{"id":"STU1739","n":"CABDIXAKIIN MAXAMED AADAN MAXAMED","m":"252638258230","l":60.5},{"id":"STU1740","n":"XAMDA SALEEBAAN MAXAMED","m":"252638258534","l":2.8},{"id":"STU1741","n":"MAXAMED DIIRIYE SUGAAL","m":"252638258824","l":23.5},{"id":"STU1742","n":"MABSUUD AXMED MUUSE MAXAMUUD","m":"252638259157","l":85.0},{"id":"STU1743","n":"AXLAAN JAAMAC MAXAMED","m":"252638259177","l":69.7},{"id":"STU1744","n":"CABDINAASIR AXMED MAXAMUUD","m":"252638259556","l":51.3},{"id":"STU1745","n":"MARWA CABDIRASHIID MUUSE NUUR","m":"252638269653","l":24.8},{"id":"STU1746","n":"BUSHRA NAASIR FADXI CABDDILAAHI","m":"252638286269","l":2.8},{"id":"STU1747","n":"KHADRA XASAN IBRAAHIM CALI","m":"252638300325","l":59.1},{"id":"STU1750","n":"NASHAAD SICIID CABDI","m":"252638317518","l":70.8},{"id":"STU1751","n":"AASIYA AXMED SHIDE","m":"252638335237","l":57.0},{"id":"STU1752","n":"SABAAX SALEEBAAN CABDI","m":"252638335591","l":30.0},{"id":"STU1753","n":"XAAWA MAXAMED CABDI","m":"252638336774","l":7.8},{"id":"STU1754","n":"SALMA CISMAAN CALI MAXAMED","m":"252638354327","l":74.3},{"id":"STU1755","n":"CABDIFATAAX JAAMAC AXMED","m":"252638354691","l":66.5},{"id":"STU1756","n":"JANAAT JIBRIIL CISMAAN","m":"252638355419","l":57.8},{"id":"STU1757","n":"MAXAMED CABDALE MAXAMED SICIID","m":"252638355976","l":7.8},{"id":"STU1758","n":"YAXYE MUSTAFE ISMACIIL XASAN","m":"252638356085","l":27.4},{"id":"STU1759","n":"KHADRA CABDIRAXMAAN CABDILAAHI","m":"252638365245","l":17.5},{"id":"STU1760","n":"XAMSE CABDIRAXMAAN CALI XAASHI","m":"252638366308","l":14.7},{"id":"STU1761","n":"MISKI JAAMAC CABDI","m":"252638367056","l":45.5},{"id":"STU1762","n":"CABDIFATAAX FAARAX HURUUSE","m":"252638378470","l":14.7},{"id":"STU1763","n":"SHUKRI IBRAAHIM JAAMAC","m":"252638382101","l":11.6},{"id":"STU1764","n":"CAASHA CABDIRAXMAAN JAAMAC","m":"252638382470","l":63.2},{"id":"STU1765","n":"NAJAX FARXAAN BARRE","m":"252638382758","l":27.4},{"id":"STU1766","n":"SHAMSA AADAN MAXAMUUD","m":"252638399484","l":45.5},{"id":"STU1767","n":"AFNAAN MAXAMED SICIID","m":"252638401229","l":7.8},{"id":"STU1768","n":"AAMINA CISMAAN DIIRIYE","m":"252638401239","l":23.5},{"id":"STU1770","n":"CABDIQANI IDIRIS ODOWAA","m":"252638421170","l":32.0},{"id":"STU1771","n":"NIMCO IBRAAHIN MAXAMED CAALIN","m":"252638421996","l":92.3},{"id":"STU1772","n":"SUCAAD CABDIRAXMAAN CALI","m":"252638429843","l":40.7},{"id":"STU1773","n":"CAWO CALI MAXAMED","m":"252638430092","l":95.6},{"id":"STU1774","n":"NUURA AXMED CALI","m":"252638430496","l":11.6},{"id":"STU1775","n":"AAMINA SALEEBAAN JAAMAC CIGAAL","m":"252638435211","l":47.7},{"id":"STU1776","n":"CABDIFATAAX AXMED SICIID","m":"252638435309","l":14.7},{"id":"STU1777","n":"NIMCO MAXAMED XIRSI DUUDU","m":"252638441610","l":55.7},{"id":"STU1778","n":"CAMAAR ABOKOR CIISE","m":"252638442483","l":27.4},{"id":"STU1779","n":"ASMA NUUR JAAMAC","m":"252638443186","l":75.1},{"id":"STU1780","n":"MARWA MUXUMED MAXAMUUD YUUSUF","m":"252638452738","l":86.8},{"id":"STU1781","n":"HINDA CABDILAAHI ABOKOR","m":"252638452877","l":35.2},{"id":"STU1782","n":"NACIIMA YUUSUF AXMED FAARAX","m":"252638452977","l":99.7},{"id":"STU1783","n":"NACIIMA AXMED CABDILAAHI SULUB","m":"252638457763","l":19.7},{"id":"STU1784","n":"SAMDA SICIID XASAN","m":"252638470685","l":42.1},{"id":"STU1785","n":"XAMDA AXMED YUUSUF SAHAL","m":"252638480711","l":37.8},{"id":"STU1786","n":"CABDIRAXMAAN ISMAACIIL AXMED","m":"252638483677","l":14.7},{"id":"STU1787","n":"MUMTAAS ISMAACIIL MAXAMUUD CABDI","m":"252638488877","l":70.4},{"id":"STU1788","n":"AXMED CALI CABDI","m":"252638491966","l":7.8},{"id":"STU1789","n":"KAWSAR ISMAACIIL MAXAMED","m":"252638492343","l":45.5},{"id":"STU1790","n":"XAMDA AXMED ABOKOR XANDULE","m":"252638492469","l":43.2},{"id":"STU1791","n":"NASHAAD CIISE CABDI XAYD","m":"252638499056","l":24.8},{"id":"STU1792","n":"KAWSAR YAASIN MAXAMED","m":"252638514546","l":32.0},{"id":"STU1793","n":"FAADUMO AXMED MAXAMUUD YUUSUF","m":"252638517436","l":32.0},{"id":"STU1794","n":"MARYAN YUUSUF MAXAMUUD","m":"252638518531","l":32.0},{"id":"STU1795","n":"SAADO CALI CISMAAN","m":"252638527611","l":91.0},{"id":"STU1796","n":"SUHUUR FAYSAL FAARAX CIISE","m":"252638528283","l":37.8},{"id":"STU1797","n":"CABDIRAXMAAN AADAN XAASHI","m":"252638543703","l":27.4},{"id":"STU1798","n":"KHAALID MAXAMUUD XAYIR DUCAALE","m":"252638543784","l":54.6},{"id":"STU1799","n":"NASIIM CABDILAAHI IBRAAHIN","m":"252638561030","l":14.7},{"id":"STU1800","n":"SAMIIRA MAXAMED JAAMAC","m":"252638562994","l":2.8},{"id":"STU1801","n":"FARDUUS KHALIIF CUMAR","m":"252638568787","l":61.1},{"id":"STU1802","n":"CABDIQANI MAXAMED AXMED MAXAMED","m":"252638569982","l":14.7},{"id":"STU1803","n":"SICIID MAXAMED CADUUR","m":"252638570019","l":32.0},{"id":"STU1804","n":"MAHAD SALEEBAN IBRAAHIM","m":"252638570195","l":79.1},{"id":"STU1805","n":"SABAAX YUUSUF MUXUMED","m":"252638570303","l":71.9},{"id":"STU1806","n":"MAXAMED YAASIIN DUCAALE CABDALE","m":"252638581692","l":7.8},{"id":"STU1807","n":"NIMCO SALEEBAAN HAYBE BILE","m":"252638582811","l":51.3},{"id":"STU1808","n":"MUSHTAAQ IBRAAHIN SALEEBAN","m":"252638583106","l":27.4},{"id":"STU1810","n":"MAFTUUX XIIS CABDILAAHI SAAHID","m":"252638594571","l":17.5},{"id":"STU1811","n":"YUUSUF CABDIRAXMAAN MAXAMUD CALI","m":"252638594602","l":14.7},{"id":"STU1812","n":"MUMTAAS SALEEBAAN NUUR DIIRIYE","m":"252638595282","l":45.5},{"id":"STU1813","n":"KIIN XUSEEN SAALAX","m":"252638614801","l":74.6},{"id":"STU1814","n":"FARXIYA CABDI YUUSUF CIGE","m":"252638614834","l":65.9},{"id":"STU1815","n":"DEEQA SALEEBAN MAXAMED","m":"252638615138","l":19.7},{"id":"STU1816","n":"CABDIMAALIK ANIIS AXMED","m":"252638625642","l":51.3},{"id":"STU1817","n":"ADNA GARAADA FAARAX","m":"252638625779","l":7.8},{"id":"STU1818","n":"RAXMA JAMAAL AXMED","m":"252638638607","l":25.2},{"id":"STU1820","n":"IDIL CABDIRAXMAAN MAXAMED","m":"252638639000","l":75.4},{"id":"STU1821","n":"BEDRA XAASHI SALEEBAN BILE","m":"252638639378","l":27.4},{"id":"STU1822","n":"NAJAX AADAN XAASHI","m":"252638639421","l":62.8},{"id":"STU1823","n":"CABDIRAXMAAN MAXAMUUD X IBRAAHIN MAXAMUUD","m":"252638639444","l":45.5},{"id":"STU1824","n":"HODAN MAXAMED JAAMAC MAXAMED","m":"252638652991","l":27.4},{"id":"STU1825","n":"ASMA FAARAX CISMAAN","m":"252638653544","l":51.3},{"id":"STU1826","n":"SALMA SALEEBAAN NUUR","m":"252638654712","l":52.5},{"id":"STU1827","n":"AXMED CABDIRAXMAAN JAAMAC","m":"252638668857","l":2.8},{"id":"STU1828","n":"YUUSUF XASAN YUUSUF","m":"252638669441","l":27.4},{"id":"STU1829","n":"SALAAD SAALAX MIRE GUULEED","m":"252638680443","l":27.4},{"id":"STU1830","n":"KHADIIJA AADAN ABOKOR","m":"252638692206","l":57.0},{"id":"STU1831","n":"JUWEERIYA AXMED MAXAMED","m":"252638692779","l":50.6},{"id":"STU1832","n":"CAWO DAAHIR DIIRIYE AXMED","m":"252638693455","l":97.1},{"id":"STU1834","n":"XAMDA CABDILAAHI AXMED DUCAALE","m":"252638706095","l":61.6},{"id":"STU1835","n":"AASIYA CALI DIIRIYE","m":"252638706157","l":84.5},{"id":"STU1836","n":"JUWEERIYA CAYDIID AXMED CAWED","m":"252638706205","l":19.7},{"id":"STU1837","n":"SADAAM XUSEEN CAWIL","m":"252638706694","l":35.2},{"id":"STU1838","n":"AXMED ISMAACIIL X MUUSE","m":"252638706786","l":7.8},{"id":"STU1839","n":"SICIID CABDIRAXIIN MAXAMED","m":"252638706930","l":35.2},{"id":"STU1840","n":"SHAADIYA AADAN FAARAX NUUR","m":"252638706951","l":69.5},{"id":"STU1841","n":"AYAAN ABOKOR MAXAMED","m":"252638735386","l":81.8},{"id":"STU1842","n":"SHAMSA CABDILAAHI X IBRAAHIM JAAMAC","m":"252638735469","l":23.5},{"id":"STU1843","n":"MARWA JAAMAC XAASHI","m":"252638735639","l":27.4},{"id":"STU1844","n":"RAAIDA AADAN AXMED","m":"252638736457","l":70.8},{"id":"STU1845","n":"NADA CABDIQANI MAXAMED","m":"252638737636","l":63.6},{"id":"STU1846","n":"SAHRA SALAAD AADAN","m":"252638753939","l":32.0},{"id":"STU1848","n":"NASRA CABDIRAXMAAN JAAMAC XUJAALE","m":"252638771113","l":14.7},{"id":"STU1849","n":"FAHIIMA SICIID NADIIF","m":"252638771322","l":80.0},{"id":"STU1850","n":"CAWO MAXAMED DIIRIYE","m":"252638777434","l":49.6},{"id":"STU1851","n":"MUSCAB SICIID AADAN JAAMAC","m":"252638779550","l":49.6},{"id":"STU1852","n":"FOOSIYA CABDI DIIRIYE","m":"252638785665","l":46.8},{"id":"STU1853","n":"MARWA CALI CABDILAAHI","m":"252638800192","l":83.7},{"id":"STU1854","n":"AAMINA CALI MAXAMED","m":"252638801646","l":0.6},{"id":"STU1855","n":"CABDIRISAAQ CABDILAAHI AADAN","m":"252638819853","l":2.8},{"id":"STU1856","n":"AASIYA ISMAACIIL SALAAD DHAMAC","m":"252638820119","l":7.8},{"id":"STU1857","n":"AASIYA DIIRIYE UMAL DUCAALE","m":"252638821163","l":14.7},{"id":"STU1858","n":"ISXAAQ MUUSE ISMAACIL SAALAX","m":"252638821222","l":39.3},{"id":"STU1859","n":"XAMDA CABDIQADIR CALI","m":"252638823960","l":37.8},{"id":"STU1860","n":"XAMSE IID JAAMAC","m":"252638839608","l":22.0},{"id":"STU1861","n":"LAYLA BILE AXMED DUCAALE","m":"252638839946","l":58.4},{"id":"STU1862","n":"ILYAAS MAXAMED AXMED","m":"252638839952","l":14.7},{"id":"STU1863","n":"MISKI SAHAL CABDI BILE","m":"252638853634","l":61.1},{"id":"STU1864","n":"ASMA CABDIRAXMAAN WARSAME XAYD","m":"252638854313","l":89.4},{"id":"STU1865","n":"AMAAL CISMAAN SAXARDIID ISMAACIIL","m":"252638879480","l":2.8},{"id":"STU1866","n":"CABDIWAHAAB MUUSE GEELE AADAN","m":"252638893558","l":22.0},{"id":"STU1867","n":"MAXAMED MAXAMUUD XAYIR DUCAALE","m":"252638893648","l":0.6},{"id":"STU1868","n":"FARDUUS KHALIIF CUMAR NUUR","m":"252638910745","l":59.7},{"id":"STU1869","n":"MAXAMED AXMED CIISE","m":"252638918855","l":2.8},{"id":"STU1870","n":"HIBAAQ XASAN DIIRIYE","m":"252638933677","l":32.0},{"id":"STU1871","n":"DONNA GRACE MC RAE","m":"252638953789","l":14.7},{"id":"STU1872","n":"AMAAL AXMED JAAMAC MAXAMED","m":"252638974543","l":32.0},{"id":"STU1873","n":"SAYNAB CABDIRAXMAAN X NUUR","m":"252638975561","l":2.8},{"id":"STU1874","n":"SAKARIYE SACAD CISMAAN","m":"252638981498","l":30.0},{"id":"STU1876","n":"CABDICASIIS CABDILAAHI NUUR","m":"252639013136","l":37.8},{"id":"STU1877","n":"NAJMA MAXAMED JAAMAC","m":"252639013803","l":60.1},{"id":"STU1878","n":"MUUNA CALI CIISE CABDI","m":"252639014376","l":40.7},{"id":"STU1879","n":"MAXAMED CUMAR AXMED FAARAX","m":"252639037448","l":14.7},{"id":"STU1881","n":"NAJMA SALEEBAAN CUMAR YUUSUF","m":"252639059766","l":33.7},{"id":"STU1882","n":"CADNAAN CABDIRAXMAAN XUSEEN CADUUR","m":"252639080299","l":11.6},{"id":"STU1883","n":"KAWSAR CABDIRISAAQ ISMAACIL","m":"252639086582","l":37.8},{"id":"STU1884","n":"AYAAN KAYSE AADAN MAXAMED","m":"252639102992","l":27.4},{"id":"STU1886","n":"SADAAM XUSEEN NUUX ISMAACIIL","m":"252639104398","l":7.8},{"id":"STU1887","n":"SICIID YAASIIN SICIID YUUSUF","m":"252639104971","l":68.6},{"id":"STU1888","n":"MUUNA CABDILAAHI ISMAACIIL SALEBAAN","m":"252639122479","l":14.7},{"id":"STU1889","n":"BARWAAQO CALI CABDILAAHI JAAMAC","m":"252639122835","l":90.0},{"id":"STU1890","n":"MAHAD XUSEEN CALI SICIID","m":"252639123010","l":7.8},{"id":"STU1891","n":"MAXAMED AYAANLE CALI WARSAME","m":"252639123012","l":7.8},{"id":"STU1892","n":"AMAAL SACAD MAXAMED","m":"252639123121","l":19.7},{"id":"STU1893","n":"KHAALID ISMAACIIL IBRAAHIM DIIRIYE","m":"252639123690","l":64.8},{"id":"STU1894","n":"YUUSUF JAAMAC DIRIR MUUSE","m":"252639146364","l":35.2},{"id":"STU1895","n":"NASIIM CABDIQAADIR MUUSE ABOKOR","m":"252639163553","l":11.6},{"id":"STU1896","n":"FAADUMA KHAALID CABDIRAXMAAN FAARAX","m":"252639164898","l":86.5},{"id":"STU1898","n":"JIMCAALE AXMED MAXAMED","m":"252639183651","l":14.7},{"id":"STU1899","n":"MAXAMED CABDI AADAN MAXAMUUD","m":"252639183969","l":2.8},{"id":"STU1900","n":"NAJAX AADAN XAASHI DUCAALE","m":"252639185123","l":2.8},{"id":"STU1901","n":"NAFIISA MAXAMED SALEEBAAN","m":"252639207450","l":83.5},{"id":"STU1902","n":"SACDIYA JAAMAC CAWIL AADAN","m":"252639207739","l":7.8},{"id":"STU1903","n":"CABDIKARIIN MAXAMED MUXUMED AADAN","m":"252639208267","l":37.8},{"id":"STU1904","n":"MUNA CABDIWALI CALI ISMAACIIL","m":"252639221386","l":2.8},{"id":"STU1905","n":"ADNA MAXAMUUD XUSEEN HURRE","m":"252639238036","l":17.9},{"id":"STU1907","n":"SAFA CABDI CUMAR","m":"252639268925","l":49.6},{"id":"STU1908","n":"XAMDA MAXAMUUD XASAN","m":"252639290509","l":40.7},{"id":"STU1909","n":"CABDIXAKIIN MAXAMED CABDI XAYD","m":"252639306681","l":40.7},{"id":"STU1910","n":"XAMDA YUUSUF CABDICASIIS","m":"252639308040","l":32.0}];
+const ROSTER_BY_MOBILE = {};
+ROSTER.forEach(s => { ROSTER_BY_MOBILE[s.m] = s; });
+
+const ADMIN_PINS = ["2026", "5152"];
+const TOP5_LOYAL = [
+  {"name":"NMCO CABDIRISAAQ JAAMAC AXMED","mobile":"252634819827"},
+  {"name":"NAJMA MAXAMED JAAMAC CABDILAAHI","mobile":"252637302646"},
+  {"name":"NACIIMA YUUSUF AXMED FAARAX","mobile":"252638452977"},
+  {"name":"MUUNA KHALIIF MAXAMED AXMED","mobile":"252633017911"},
+  {"name":"SAFA CUMAR MAXAMED QAASALI","mobile":"252636309172"}
+];
+const ELECTION_KEY = "election-v2";
+const VOTE_WEIGHT = 0.6;   // votes
+const LOYALTY_WEIGHT = 0.4; // candidate's own spend loyalty
+
+function normalizeMobile(raw){ return (raw || "").replace(/\D/g,""); }
+function deriveStatus(election){
+  if (election.startTime && election.endTime) {
+    const now = Date.now();
+    const start = new Date(election.startTime).getTime();
+    const end = new Date(election.endTime).getTime();
+    if (isNaN(start) || isNaN(end)) return election.status || "setup";
+    if (now < start) return "setup";
+    if (now > end) return "closed";
+    return "open";
+  }
+  return election.status || "setup";
+}
+function formatWindow(iso){
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function initials(name){
+  return (name || "?").trim().split(/\s+/).slice(0,2).map(w => w[0]).join("").toUpperCase();
+}
+
+function useElection(){
+  const [election, setElection] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await window.storage.get(ELECTION_KEY, true);
+      if (res && res.value) {
+        setElection(JSON.parse(res.value));
+      } else {
+        const initial = { title: "Top 5 Winners", status: "setup", candidates: [] };
+        await window.storage.set(ELECTION_KEY, JSON.stringify(initial), true);
+        setElection(initial);
+      }
+    } catch (e) {
+      setElection({ title: "Top 5 Winners", status: "setup", candidates: [] });
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const save = useCallback(async (next) => {
+    setElection(next);
+    try { await window.storage.set(ELECTION_KEY, JSON.stringify(next), true); }
+    catch (e) { console.error("save failed", e); }
+  }, []);
+
+  return { election, setElection: save, loading };
+}
+
+function Leaderboard() {
+  return (
+    <div className="card" style={{ marginBottom: 24 }}>
+      <div className="card-inner" style={{ padding: "24px 32px" }}>
+        <div className="stub-row" style={{ marginBottom: 14 }}>
+          <span>TOP 5 LOYAL CUSTOMERS</span>
+          <span>BY REPEAT VISITS</span>
+        </div>
+        <div className="cand-grid" style={{ marginBottom: 0 }}>
+          {TOP5_LOYAL.map((c, i) => {
+            const matched = ROSTER_BY_MOBILE[c.mobile];
+            return (
+              <div className="cand-card" key={c.mobile} style={{ cursor: "default" }}>
+                <div className="result-rank" style={{ width: 22 }}>{i + 1}</div>
+                <div className="cand-avatar">{initials(c.name)}</div>
+                <div style={{ flex: 1 }}>
+                  <div className="cand-name">{c.name}</div>
+                  {matched && <div className="cand-sub">Loyalty score {matched.l}</div>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function VotingProgress({ election, refreshKey }) {
+  const [count, setCount] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await window.storage.list("votev2:", true);
+      const keys = (res && res.keys) || [];
+      setCount(keys.length);
+    } catch (e) {
+      setCount(0);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { load(); }, [load, refreshKey]);
+
+  if (deriveStatus(election) === "setup") return null;
+
+  const total = ROSTER.length;
+  const cast = count || 0;
+  const pct = total > 0 ? Math.min(100, (cast / total) * 100) : 0;
+
+  return (
+    <div className="progress-card">
+      <div className="progress-head">
+        <h2>Voting progress</h2>
+        <span className="pct">{loading ? "…" : pct.toFixed(1) + "%"}</span>
+      </div>
+      <div className="progress-track">
+        <div className="progress-fill" style={{ width: pct + "%" }}></div>
+      </div>
+      <div className="progress-foot">
+        <span>{loading ? "counting…" : cast.toLocaleString() + " ballots cast"}</span>
+        <span>{total.toLocaleString()} eligible</span>
+      </div>
+    </div>
+  );
+}
+
+function CafeteriaBanner() {
+  return (
+    <div className="banner-wrap">
+      <svg viewBox="0 0 640 190" width="100%" style={{ display: "block" }}>
+        <defs>
+          <linearGradient id="bannerBg" x1="0" y1="0" x2="640" y2="190" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#14213A" />
+            <stop offset="55%" stopColor="#1C2E4E" />
+            <stop offset="100%" stopColor="#5C4419" />
+          </linearGradient>
+          <linearGradient id="steamGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#EDE3C8" stopOpacity="0" />
+            <stop offset="100%" stopColor="#EDE3C8" stopOpacity=".55" />
+          </linearGradient>
+        </defs>
+
+        <rect x="0" y="0" width="640" height="190" fill="url(#bannerBg)" />
+
+        {Array.from({ length: 17 }).map((_, i) => (
+          <path key={i}
+            d={"M" + (i * 40) + " 0 L" + (i * 40 + 20) + " 0 L" + (i * 40 + 20) + " 22 Q" + (i * 40 + 20) + " 30 " + (i * 40 + 10) + " 30 Q" + (i * 40) + " 30 " + (i * 40) + " 22 Z"}
+            fill={i % 2 === 0 ? "#C7532E" : "#F4EED9"} opacity="0.9" />
+        ))}
+
+        <g opacity="0.9">
+          <ellipse cx="96" cy="150" rx="34" ry="7" fill="#0E1729" opacity="0.4" />
+          <path d="M70 96 h52 v34 a26 26 0 0 1 -52 0 Z" fill="#F4EED9" />
+          <path d="M122 104 h12 a13 13 0 0 1 0 26 h-8" fill="none" stroke="#F4EED9" strokeWidth="5" />
+          <path d="M84 86 q-4 -10 2 -18" fill="none" stroke="url(#steamGrad)" strokeWidth="4" strokeLinecap="round" />
+          <path d="M96 86 q-4 -14 3 -24" fill="none" stroke="url(#steamGrad)" strokeWidth="4" strokeLinecap="round" />
+          <path d="M108 86 q-3 -10 3 -18" fill="none" stroke="url(#steamGrad)" strokeWidth="4" strokeLinecap="round" />
+        </g>
+
+        <g opacity="0.9">
+          <ellipse cx="548" cy="140" rx="52" ry="10" fill="#F4EED9" opacity="0.18" />
+          <ellipse cx="548" cy="136" rx="46" ry="9" fill="none" stroke="#B9922F" strokeWidth="2" />
+          <circle cx="530" cy="132" r="11" fill="#D9A24A" />
+          <circle cx="527" cy="129" r="1.6" fill="#5C4419" />
+          <circle cx="533" cy="128" r="1.6" fill="#5C4419" />
+          <circle cx="531" cy="135" r="1.6" fill="#5C4419" />
+          <circle cx="556" cy="130" r="10" fill="#C7532E" />
+          <circle cx="570" cy="134" r="9" fill="#D9A24A" />
+          <circle cx="568" cy="131" r="1.5" fill="#5C4419" />
+          <circle cx="573" cy="136" r="1.5" fill="#5C4419" />
+        </g>
+
+        <path d="M198 78 c10 -18 24 -26 36 -28" fill="none" stroke="#B9922F" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M204 70 c6 -1 12 -5 14 -10M198 78 c6 1 13 -1 17 -5M210 62 c5 -3 9 -8 10 -13" fill="none" stroke="#B9922F" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M442 78 c-10 -18 -24 -26 -36 -28" fill="none" stroke="#B9922F" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M436 70 c-6 -1 -12 -5 -14 -10M442 78 c-6 1 -13 -1 -17 -5M430 62 c-5 -3 -9 -8 -10 -13" fill="none" stroke="#B9922F" strokeWidth="1.3" strokeLinecap="round" />
+
+        <text x="320" y="92" textAnchor="middle" fontFamily="Fraunces, Georgia, serif" fontWeight="600" fontSize="30" fill="#FBF3E1" letterSpacing="0.5">UNIVERSITY CAFETERIA</text>
+        <text x="320" y="124" textAnchor="middle" fontFamily="Fraunces, Georgia, serif" fontWeight="600" fontSize="30" fill="#FBF3E1" letterSpacing="0.5">&amp; SNACK BAR</text>
+
+        <line x1="230" y1="144" x2="410" y2="144" stroke="#B9922F" strokeWidth="1" />
+        <text x="320" y="164" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="11" fill="#D9C9A0" letterSpacing="2">VERIFIED STUDENT MARKETPLACE</text>
+      </svg>
+    </div>
+  );
+}
+
+function CandidateProgress({ election, refreshKey }) {
+  const [counts, setCounts] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const candidates = election.candidates || [];
+
+  const load = useCallback(async () => {
+    if (candidates.length === 0) return;
+    setLoading(true);
+    try {
+      const res = await window.storage.list("votev2:", true);
+      const keys = (res && res.keys) || [];
+      const tally = {};
+      candidates.forEach(c => { tally[c.id] = 0; });
+      for (const k of keys) {
+        try {
+          const r = await window.storage.get(k, true);
+          if (r && r.value) {
+            const rec = JSON.parse(r.value);
+            if (rec.candidateId in tally) tally[rec.candidateId] += 1;
+          }
+        } catch (e) {}
+      }
+      setCounts(tally);
+    } catch (e) {
+      setCounts({});
+    }
+    setLoading(false);
+  }, [candidates.map(c => c.id).join(",")]);
+
+  useEffect(() => { load(); }, [load, refreshKey]);
+
+  if (deriveStatus(election) === "setup" || candidates.length === 0) return null;
+
+  const tally = counts || {};
+  const total = Object.values(tally).reduce((a, b) => a + b, 0) || 0;
+  const ranked = [...candidates].sort((a, b) => (tally[b.id] || 0) - (tally[a.id] || 0));
+
+  return (
+    <div className="cprog-card">
+      <div className="cprog-head">
+        <h2>Candidate voting progress</h2>
+        <span>{loading ? "…" : total.toLocaleString() + " votes so far"}</span>
+      </div>
+      {ranked.map(c => {
+        const votes = tally[c.id] || 0;
+        const pct = total > 0 ? (votes / total) * 100 : 0;
+        return (
+          <div className="cprog-row" key={c.id}>
+            <div className="cprog-label">
+              <span className="cprog-name">{c.name}</span>
+              <span className="cprog-count">{votes} vote{votes === 1 ? "" : "s"} ({pct.toFixed(0)}%)</span>
+            </div>
+            <div className="cprog-track"><div className="cprog-fill" style={{ width: pct + "%" }}></div></div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function WinnerCriteria() {
+  return (
+    <div className="public-formula">
+      <div className="label">How winners are chosen</div>
+      <div className="text">
+        Winner score = <strong>60% vote share</strong> + <strong>40% candidate's own loyalty</strong> (spend percentile).
+        A candidate's mobile number links them to their loyalty score from the roster automatically.
+      </div>
+    </div>
+  );
+}
+
+function Hero({ title, sub }) {
+  return (
+    <div className="hero">
+      <svg className="laurel" width="54" height="30" viewBox="0 0 54 30" fill="none">
+        <path d="M2 26C8 18 10 8 14 2" stroke="#B9922F" strokeWidth="1.5" strokeLinecap="round"/>
+        <path d="M6 22c3-1 5-3 5-6M4 16c3-1 5-3 5-6M8 27c3-1 5-3 5-6" stroke="#B9922F" strokeWidth="1.3" strokeLinecap="round"/>
+        <path d="M52 26C46 18 44 8 40 2" stroke="#B9922F" strokeWidth="1.5" strokeLinecap="round"/>
+        <path d="M48 22c-3-1-5-3-5-6M50 16c-3-1-5-3-5-6M46 27c-3-1-5-3-5-6" stroke="#B9922F" strokeWidth="1.3" strokeLinecap="round"/>
+      </svg>
+      <div className="eyebrow">Verified Student Vote</div>
+      <h1>{title}</h1>
+      {sub && <p className="sub">{sub}</p>}
+    </div>
+  );
+}
+
+function VerifyScreen({ election, onVerified }) {
+  const [mobile, setMobile] = useState("");
+  const [error, setError] = useState("");
+  const [checking, setChecking] = useState(false);
+  const status = deriveStatus(election);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError("");
+    if (!mobile.trim()) {
+      setError("Enter your mobile number first.");
+      return;
+    }
+    const norm = normalizeMobile(mobile);
+    if (!norm) {
+      setError("That doesn't look like a valid number — digits only.");
+      return;
+    }
+    const student = ROSTER_BY_MOBILE[norm];
+    if (!student) {
+      setError("This number isn't on the verified student list. Check the number and try again.");
+      return;
+    }
+    if (status === "setup") {
+      const when = election.startTime ? " Polls open " + formatWindow(election.startTime) + "." : " Ask the election admin to open polling.";
+      setError("Voting hasn't opened yet." + when);
+      return;
+    }
+    if (status === "closed") { setError("Voting has closed for this election."); return; }
+    setChecking(true);
+    try {
+      const existing = await window.storage.get("votev2:" + norm, true);
+      if (existing && existing.value) {
+        setChecking(false);
+        onVerified(student, JSON.parse(existing.value));
+        return;
+      }
+    } catch (e) {}
+    setChecking(false);
+    onVerified(student, null);
+  };
+
+  return (
+    <div className="card">
+      <div className="card-inner">
+        <div className="stub-row">
+          <span>VOTER VERIFICATION</span>
+          <span>{status === "open" ? "POLLS OPEN" : status === "closed" ? "POLLS CLOSED" : "NOT YET OPEN"}</span>
+        </div>
+        <form onSubmit={submit}>
+          <label className="field-label">Mobile number</label>
+          <input type="tel" inputMode="numeric" placeholder="2526XXXXXXXX" value={mobile}
+                 onChange={e => setMobile(e.target.value)} autoFocus />
+          <p className="hint">Enter the mobile number linked to your student account.</p>
+          {error && <div className="error-box">{error}</div>}
+          <div style={{ marginTop: 20 }}>
+            <button className="btn btn-primary" disabled={checking} type="submit">
+              {checking ? "Checking…" : "Verify & continue"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function AlreadyVoted({ student, vote, election }) {
+  const candidate = (election.candidates || []).find(c => c.id === vote.candidateId);
+  return (
+    <div className="card">
+      <div className="card-inner">
+        <div className="stub-row"><span>{student.id}</span><span>RECORD ON FILE</span></div>
+        <div className="medal-wrap">
+          <div className="medal"><div className="medal-inner"><div className="txt">VOTE<br/>CAST</div></div></div>
+        </div>
+        <p style={{ textAlign: "center", marginTop: 10 }}>
+          {student.n} already voted{candidate ? <> for <strong>{candidate.name}</strong></> : ""}.
+        </p>
+        <p className="receipt-meta">Recorded {new Date(vote.ts).toLocaleString()}</p>
+      </div>
+    </div>
+  );
+}
+
+function Ballot({ election, student, onCast }) {
+  const [choice, setChoice] = useState(null);
+  const [stage, setStage] = useState("vote");
+  const [casting, setCasting] = useState(false);
+  const [blockedError, setBlockedError] = useState("");
+
+  const cast = async () => {
+    setCasting(true);
+    setBlockedError("");
+    try {
+      const existing = await window.storage.get("votev2:" + student.m, true);
+      if (existing && existing.value) {
+        setCasting(false);
+        setBlockedError("A vote from this number was just recorded — you can't vote twice.");
+        onCast();
+        return;
+      }
+    } catch (e) { /* no existing vote, safe to proceed */ }
+    const record = { mobile: student.m, studentId: student.id, candidateId: choice, ts: Date.now() };
+    try { await window.storage.set("votev2:" + student.m, JSON.stringify(record), true); }
+    catch (e) { console.error(e); }
+    setCasting(false);
+    setStage("done");
+    onCast(record);
+  };
+
+  if (!election.candidates || election.candidates.length === 0) {
+    return (
+      <div className="card">
+        <div className="card-inner">
+          <p style={{ textAlign: "center", color: "var(--ink-soft)" }}>
+            You're verified, {student.n.split(" ")[0]} — but candidates haven't been announced yet. Check back soon.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (stage === "done") {
+    const c = election.candidates.find(x => x.id === choice);
+    return (
+      <div className="card">
+        <div className="card-inner">
+          <div className="stub-row"><span>{student.id}</span><span>VOTE RECORDED</span></div>
+          <div className="medal-wrap">
+            <div className="medal"><div className="medal-inner"><div className="txt">VOTE<br/>CAST</div></div></div>
+          </div>
+          <p style={{ textAlign: "center", marginTop: 10 }}>You voted for <strong>{c ? c.name : ""}</strong>. Thank you, {student.n.split(" ")[0]}.</p>
+          <p className="receipt-meta">One vote per student — this ballot is now locked.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (stage === "review") {
+    const c = election.candidates.find(x => x.id === choice);
+    return (
+      <div className="card">
+        <div className="card-inner">
+          <div className="stub-row"><span>{student.id}</span><span>CONFIRM YOUR VOTE</span></div>
+          <p style={{ textAlign: "center", fontSize: 15, margin: "18px 0" }}>
+            Cast your vote for <strong>{c.name}</strong>?
+          </p>
+          {blockedError && <div className="error-box">{blockedError}</div>}
+          <div style={{ display: "flex", gap: 10 }}>
+            <button className="btn btn-ghost" onClick={() => setStage("vote")}>Back</button>
+            <button className="btn btn-vote" disabled={casting} onClick={cast}>
+              {casting ? "Stamping…" : "Cast my vote"}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="card">
+      <div className="card-inner">
+        <div className="stub-row"><span>{student.id}</span><span>{student.n}</span></div>
+        <label className="field-label">Vote for one — the top 5 by combined score win</label>
+        <div className="cand-grid">
+          {election.candidates.map(c => (
+            <label className={"cand-card" + (choice === c.id ? " selected" : "")} key={c.id}>
+              <input type="radio" name="candidate" checked={choice === c.id} onChange={() => setChoice(c.id)} />
+              <div className="cand-avatar">{initials(c.name)}</div>
+              <div>
+                <div className="cand-name">{c.name}</div>
+              </div>
+            </label>
+          ))}
+        </div>
+        <button className="btn btn-primary" disabled={!choice} onClick={() => setStage("review")}>
+          Review my vote
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AdminPanel({ election, setElection, onExit }) {
+  const [pin, setPin] = useState("");
+  const [unlocked, setUnlocked] = useState(false);
+  const [title, setTitle] = useState(election.title);
+  const [startTime, setStartTime] = useState(election.startTime || "");
+  const [endTime, setEndTime] = useState(election.endTime || "");
+  const [newName, setNewName] = useState("");
+  const [newMobile, setNewMobile] = useState("");
+  const [tally, setTally] = useState(null);
+  const [tallyLoading, setTallyLoading] = useState(false);
+  const [live, setLive] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [rawData, setRawData] = useState(null);
+  const [rawLoading, setRawLoading] = useState(false);
+  const [testVoteStatus, setTestVoteStatus] = useState(null);
+  const liveStatus = deriveStatus(election);
+
+  useEffect(() => {
+    if (!live || !unlocked) return;
+    const id = setInterval(() => loadTally(), 5000);
+    return () => clearInterval(id);
+  }, [live, unlocked, election.candidates]);
+
+  if (!unlocked) {
+    return (
+      <div className="card">
+        <div className="card-inner pin-gate">
+          <div className="field-label" style={{ textAlign: "center" }}>Election admin</div>
+          <input type="text" placeholder="PIN" value={pin} onChange={e => setPin(e.target.value)}
+                 style={{ textAlign: "center", letterSpacing: "0.3em" }} />
+          {pin && !ADMIN_PINS.includes(pin) && <div className="error-box">Incorrect PIN.</div>}
+          <div style={{ marginTop: 16, display: "flex", gap: 8 }}>
+            <button className="btn btn-ghost" onClick={onExit}>Back to ballot</button>
+            <button className="btn btn-primary" onClick={() => ADMIN_PINS.includes(pin) && setUnlocked(true)}>Unlock</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const setStatus = (status) => setElection({ ...election, status });
+  const saveTitle = () => setElection({ ...election, title });
+  const saveSchedule = () => setElection({ ...election, startTime: startTime || null, endTime: endTime || null });
+  const clearSchedule = () => {
+    setStartTime(""); setEndTime("");
+    setElection({ ...election, startTime: null, endTime: null });
+  };
+
+  const addCandidate = () => {
+    if (!newName.trim()) return;
+    const norm = normalizeMobile(newMobile);
+    const matched = norm ? ROSTER_BY_MOBILE[norm] : null;
+    const candidate = {
+      id: "c" + Date.now(),
+      name: newName.trim(),
+      mobile: norm || null,
+      loyalty: matched ? matched.l : 0,
+      linked: !!matched
+    };
+    setElection({ ...election, candidates: [...(election.candidates || []), candidate] });
+    setNewName(""); setNewMobile("");
+  };
+
+  const removeCandidate = (id) => {
+    setElection({ ...election, candidates: election.candidates.filter(c => c.id !== id) });
+  };
+
+  const addTestVote = async (candidateId) => {
+    setTestVoteStatus({ id: candidateId, state: "saving" });
+    const key = "votev2:test-" + candidateId + "-" + Date.now();
+    const record = { mobile: key, studentId: "TEST", candidateId: candidateId, ts: Date.now(), test: true };
+    try {
+      await window.storage.set(key, JSON.stringify(record), true);
+      setTestVoteStatus({ id: candidateId, state: "done" });
+    } catch (e) {
+      setTestVoteStatus({ id: candidateId, state: "error", message: String(e) });
+    }
+  };
+
+  const addTop5Loyal = () => {
+    const existingMobiles = new Set((election.candidates || []).map(c => c.mobile).filter(Boolean));
+    const toAdd = TOP5_LOYAL.filter(t => !existingMobiles.has(t.mobile));
+    const newCandidates = toAdd.map((t, i) => {
+      const matched = ROSTER_BY_MOBILE[t.mobile];
+      return {
+        id: "c" + Date.now() + i,
+        name: t.name,
+        mobile: t.mobile,
+        loyalty: matched ? matched.l : 100,
+        linked: !!matched
+      };
+    });
+    setElection({ ...election, candidates: [...(election.candidates || []), ...newCandidates] });
+  };
+
+  const loadTally = async () => {
+    setTallyLoading(true);
+    try {
+      const listRes = await window.storage.list("votev2:", true);
+      const keys = (listRes && listRes.keys) || [];
+      const counts = {};
+      (election.candidates || []).forEach(c => { counts[c.id] = 0; });
+      let totalVotes = 0;
+      for (const k of keys) {
+        try {
+          const r = await window.storage.get(k, true);
+          if (r && r.value) {
+            const rec = JSON.parse(r.value);
+            if (rec.candidateId in counts) { counts[rec.candidateId] += 1; totalVotes += 1; }
+          }
+        } catch (e) {}
+      }
+      const ranked = (election.candidates || []).map(c => {
+        const votes = counts[c.id] || 0;
+        const voteShare = totalVotes > 0 ? (votes / totalVotes) * 100 : 0;
+        const composite = VOTE_WEIGHT * voteShare + LOYALTY_WEIGHT * (c.loyalty || 0);
+        return { ...c, votes, voteShare, composite };
+      }).sort((a, b) => b.composite - a.composite);
+      setTally({ totalVotes, ranked });
+      setLastUpdated(Date.now());
+    } catch (e) {
+      setTally({ totalVotes: 0, ranked: [] });
+    }
+    setTallyLoading(false);
+  };
+
+  const loadRawData = async () => {
+    setRawLoading(true);
+    try {
+      const electionRes = await window.storage.get(ELECTION_KEY, true);
+      const listRes = await window.storage.list("votev2:", true);
+      const voteKeys = (listRes && listRes.keys) || [];
+      const votes = [];
+      for (const k of voteKeys) {
+        try {
+          const r = await window.storage.get(k, true);
+          if (r && r.value) votes.push(JSON.parse(r.value));
+        } catch (e) {}
+      }
+      setRawData({
+        electionKey: ELECTION_KEY,
+        electionRecord: electionRes ? JSON.parse(electionRes.value) : null,
+        voteRecordCount: voteKeys.length,
+        voteKeys: voteKeys,
+        votes: votes
+      });
+    } catch (e) {
+      setRawData({ error: String(e) });
+    }
+    setRawLoading(false);
+  };
+
+  return (
+    <div className="card">
+      <div className="card-inner admin-panel">
+        <div className="stub-row">
+          <span><span className="admin-badge">ADMIN</span></span>
+          <span>{ROSTER.length} eligible voters loaded</span>
+        </div>
+
+        <div className="section">
+          <h3>Election title</h3>
+          <div className="cand-manage-row">
+            <input className="small-input" value={title} onChange={e => setTitle(e.target.value)} />
+            <button className="btn btn-ghost" onClick={saveTitle}>Save</button>
+          </div>
+        </div>
+
+        <div className="section">
+          <h3>Voting window</h3>
+          <div className="formula-note">Set a start and end time and polls open/close automatically. Leave both blank to control status manually below instead.</div>
+          <label className="field-label">Opens</label>
+          <input type="datetime-local" className="small-input" value={startTime} onChange={e => setStartTime(e.target.value)} style={{ marginBottom: 10 }} />
+          <label className="field-label">Closes</label>
+          <input type="datetime-local" className="small-input" value={endTime} onChange={e => setEndTime(e.target.value)} style={{ marginBottom: 10 }} />
+          <div className="cand-manage-row">
+            <button className="btn btn-ghost" onClick={saveSchedule}>Save schedule</button>
+            <button className="btn btn-ghost" onClick={clearSchedule}>Clear schedule</button>
+          </div>
+          {election.startTime && election.endTime && (
+            <p className="hint" style={{ marginTop: 10 }}>
+              Scheduled: {formatWindow(election.startTime)} → {formatWindow(election.endTime)}. Current status: <strong>{liveStatus}</strong>.
+            </p>
+          )}
+        </div>
+
+        <div className="section">
+          <h3>Manual status {election.startTime && election.endTime ? "(overridden by schedule above)" : ""}</h3>
+          <div className="status-row">
+            <div className={"status-pill" + (election.status === "setup" ? " active" : "")} onClick={() => setStatus("setup")}>Setup</div>
+            <div className={"status-pill" + (election.status === "open" ? " active" : "")} onClick={() => setStatus("open")}>Open</div>
+            <div className={"status-pill" + (election.status === "closed" ? " active" : "")} onClick={() => setStatus("closed")}>Closed</div>
+          </div>
+        </div>
+
+        <div className="section">
+          <h3>Candidates</h3>
+          <div className="formula-note">Winner score = 60% vote share + 40% candidate's own loyalty (spend percentile). Link a candidate's mobile number to auto-pull their loyalty score from the roster.</div>
+          <div style={{ marginBottom: 12 }}>
+            <button className="btn btn-ghost" onClick={addTop5Loyal}>+ Add top 5 loyal customers</button>
+          </div>
+          {(election.candidates || []).map(c => (
+            <div className="cand-manage-card" key={c.id}>
+              <div className="cand-manage-row">
+                <div className="cand-avatar" style={{ width: 30, height: 30, fontSize: 12 }}>{initials(c.name)}</div>
+                <strong style={{ flex: 1, fontSize: 13.5 }}>{c.name}</strong>
+                {c.linked && <span className="loyalty-tag">Loyalty {c.loyalty}</span>}
+                <button className="remove-btn" onClick={() => removeCandidate(c.id)}>×</button>
+              </div>
+              <div className="cand-manage-row">
+                <button className="btn btn-ghost" style={{ fontSize: 11.5, padding: "6px 10px" }} onClick={() => addTestVote(c.id)}>
+                  + Add test vote
+                </button>
+                {testVoteStatus && testVoteStatus.id === c.id && testVoteStatus.state === "saving" && <span className="hint">Saving…</span>}
+                {testVoteStatus && testVoteStatus.id === c.id && testVoteStatus.state === "done" && <span className="hint">Vote added — tap Refresh results below to see it.</span>}
+                {testVoteStatus && testVoteStatus.id === c.id && testVoteStatus.state === "error" && <span className="hint" style={{ color: "var(--bad)" }}>Failed: {testVoteStatus.message}</span>}
+              </div>
+            </div>
+          ))}
+          <div className="cand-manage-card">
+            <div className="cand-manage-row">
+              <input className="small-input" placeholder="Candidate name" value={newName} onChange={e => setNewName(e.target.value)} />
+            </div>
+            <div className="cand-manage-row">
+              <input className="small-input" placeholder="Mobile (optional — links loyalty score)" value={newMobile} onChange={e => setNewMobile(e.target.value)} />
+              <button className="btn btn-ghost" onClick={addCandidate}>Add</button>
+            </div>
+          </div>
+        </div>
+
+        <div className="section">
+          <h3>Results — Top 5 Winners</h3>
+          <div className="live-row">
+            <div className={"live-dot" + (live ? "" : " off")}></div>
+            <span className="live-label">{live ? "Live — updating every 5s" : "Live updates off"}</span>
+          </div>
+          <div className="cand-manage-row" style={{ marginBottom: 4 }}>
+            <button className="btn btn-ghost" onClick={loadTally} disabled={tallyLoading}>
+              {tallyLoading ? "Tallying…" : "Refresh results"}
+            </button>
+            <button className={live ? "btn btn-primary" : "btn btn-ghost"} onClick={() => { const next = !live; setLive(next); if (next) loadTally(); }}>
+              {live ? "Stop live updates" : "Start live updates"}
+            </button>
+          </div>
+          {lastUpdated && <p className="hint">Last updated {new Date(lastUpdated).toLocaleTimeString()}</p>}
+          {tally && (
+            <div style={{ marginTop: 18 }}>
+              <div className="stat-grid">
+                <div className="stat-box"><div className="num">{tally.totalVotes}</div><div className="lbl">Ballots cast</div></div>
+                <div className="stat-box"><div className="num">{ROSTER.length ? ((tally.totalVotes / ROSTER.length) * 100).toFixed(1) : "0.0"}%</div><div className="lbl">Turnout</div></div>
+              </div>
+
+              {tally.ranked.length >= 3 && (
+                <div className="podium">
+                  <div className="podium-slot">
+                    <div className="podium-avatar">{initials(tally.ranked[1].name)}</div>
+                    <div className="podium-name">{tally.ranked[1].name}</div>
+                    <div className="podium-bar silver">2</div>
+                  </div>
+                  <div className="podium-slot">
+                    <div className="podium-avatar">{initials(tally.ranked[0].name)}</div>
+                    <div className="podium-name">{tally.ranked[0].name}</div>
+                    <div className="podium-bar gold">1</div>
+                  </div>
+                  <div className="podium-slot">
+                    <div className="podium-avatar">{initials(tally.ranked[2].name)}</div>
+                    <div className="podium-name">{tally.ranked[2].name}</div>
+                    <div className="podium-bar bronze">3</div>
+                  </div>
+                </div>
+              )}
+
+              <div className="results-list">
+                {tally.ranked.map((c, i) => (
+                  <div className="result-row" key={c.id}>
+                    <div className="result-rank">{i + 1}</div>
+                    <div style={{ flex: 1 }}>
+                      <div className="result-name">{c.name}</div>
+                      <div className="breakdown">{c.votes} votes ({c.voteShare.toFixed(1)}%) · loyalty {c.loyalty}</div>
+                    </div>
+                    <div className="result-bar-track"><div className="result-bar-fill" style={{ width: c.composite + "%" }}></div></div>
+                    <div className="result-score">{c.composite.toFixed(1)}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="section">
+          <h3>Stored data</h3>
+          <p className="hint" style={{ marginBottom: 10 }}>
+            This shows exactly what's saved in the app's storage right now — the election settings and every vote record — so you can confirm data is actually being recorded.
+          </p>
+          <button className="btn btn-ghost" onClick={loadRawData} disabled={rawLoading}>
+            {rawLoading ? "Loading…" : "View stored data"}
+          </button>
+          {rawData && !rawData.error && (
+            <div style={{ marginTop: 14 }}>
+              <div className="raw-meta">
+                <span className="raw-meta-item">Election key: <strong>{rawData.electionKey}</strong></span>
+                <span className="raw-meta-item">Vote records: <strong>{rawData.voteRecordCount}</strong></span>
+              </div>
+              <div className="raw-box">{JSON.stringify({ election: rawData.electionRecord, votes: rawData.votes }, null, 2)}</div>
+            </div>
+          )}
+          {rawData && rawData.error && <div className="error-box">Couldn't read storage: {rawData.error}</div>}
+        </div>
+
+        <button className="btn btn-ghost" onClick={onExit}>Back to ballot</button>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const { election, setElection, loading } = useElection();
+  const [view, setView] = useState("verify");
+  const [student, setStudent] = useState(null);
+  const [existingVote, setExistingVote] = useState(null);
+  const [progressKey, setProgressKey] = useState(0);
+
+  const handleVerified = (s, existing) => {
+    setStudent(s);
+    if (existing) { setExistingVote(existing); setView("voted"); }
+    else { setView("ballot"); }
+  };
+
+  if (loading || !election) {
+    return <div className="app"><Hero title="Loading…" /><p className="loading-txt">Opening the polling station…</p></div>;
+  }
+
+  return (
+    <div className="app">
+      <CafeteriaBanner />
+      {(() => {
+        const status = deriveStatus(election);
+        const scheduled = election.startTime && election.endTime;
+        let sub;
+        if (status === "open") sub = scheduled ? "Polls are open until " + formatWindow(election.endTime) + " — verify your number and vote." : "Polls are open — verify your number and cast your vote.";
+        else if (status === "closed") sub = "Polling has closed. Winners will be announced soon.";
+        else sub = scheduled ? "Polling opens " + formatWindow(election.startTime) + "." : "Polling has not opened yet.";
+        return <Hero title={election.title} sub={sub} />;
+      })()}
+      {view !== "admin" && <VotingProgress election={election} refreshKey={progressKey} />}
+      {view !== "admin" && <CandidateProgress election={election} refreshKey={progressKey} />}
+      {view !== "admin" && <Leaderboard />}
+      {view === "verify" && <VerifyScreen election={election} onVerified={handleVerified} />}
+      {view === "voted" && <AlreadyVoted student={student} vote={existingVote} election={election} />}
+      {view === "ballot" && <Ballot election={election} student={student} onCast={() => setProgressKey(k => k + 1)} />}
+      {view === "admin" && <AdminPanel election={election} setElection={setElection} onExit={() => setView("verify")} />}
+
+      {view !== "admin" && (
+        <div className="footer-link"><a onClick={() => setView("admin")}>Election admin</a></div>
+      )}
+    </div>
+  );
+}
+
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body></html>
